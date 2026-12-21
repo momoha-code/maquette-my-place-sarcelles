@@ -1,3 +1,3 @@
 # Maquette 3D
 
-Page chiffrée, ouverte par mot de passe.
+My Place Sarcelles, maquette interactive en libre accès.
