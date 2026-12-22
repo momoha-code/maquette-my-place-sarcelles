@@ -863,8 +863,8 @@ const PL=(()=>{const m=PLD.A,toM=(px,py)=>[m[0]*px+m[1]*py+m[2],m[3]*px+m[4]*py+
 // ---------- retail de My Place : bâtiments B, CD et EF (SCI ETHAN)
 // Emprises : plan de masse du DOE (GEN 003, 07/03/2012) calé sur le bâtiment A pour B, BD TOPO pour CD et EF. Cloisons de B : plan du retail. Niveaux : plans de façade B et CD.
 const gRet=grp(),gBE=grp(),gBP=grp();gBP.visible=false;Object.assign(CAT,{ret:['Commerce','#5c8fb5'],alim:['Alimentation','#5aa02c'],sport:['Sport','#8a6fb8']});
-{const lam=(g,w,h)=>{g.fillStyle='#93714f';g.fillRect(0,0,w,h);for(let y=0;y<h;y+=16){const k=rnd()*.14;g.fillStyle=`rgba(255,232,205,${k})`;g.fillRect(0,y,w,13);g.fillStyle='rgba(40,24,12,.7)';g.fillRect(0,y+13,w,3);for(let x=0;x<w;x+=64+rnd()*60){g.fillStyle='rgba(30,18,8,.25)';g.fillRect(x,y,1.5,13)}}};
- Object.assign(M,{rg:std({map:tex(512,256,bard('#8f9194','rgba(40,44,50,.5)'),1/8,1/4.8),roughness:.75,metalness:.1,envMapIntensity:.55,side:D}),rb:std({map:tex(256,256,lam,1/4,1/2.4),roughness:.9,side:D,envMapIntensity:.3}),
+{const lam=(g,w,h)=>{g.fillStyle='#8a6140';g.fillRect(0,0,w,h);for(let y=0;y<h;y+=8){const k=rnd()*.16;g.fillStyle='rgba(255,222,190,'+k+')';g.fillRect(0,y,w,5.5);g.fillStyle='rgba(34,20,10,.7)';g.fillRect(0,y+5.8,w,2.2);for(let x=0;x<w;x+=70+rnd()*90){g.fillStyle='rgba(30,18,8,.3)';g.fillRect(x,y,1.2,5.5)}}};
+ Object.assign(M,{rg:std({map:tex(512,256,bard('#8f9194','rgba(40,44,50,.5)'),1/8,1/4.8),roughness:.75,metalness:.1,envMapIntensity:.55,side:D}),rb:std({map:tex(256,256,lam,1/4,1/2.4),roughness:.62,metalness:.22,side:D,envMapIntensity:.5}),
   rm:std({color:0xd2d8dd,roughness:.1,metalness:.95,envMapIntensity:1.3,side:D}),rv:std({color:0x1c2a31,roughness:.06,metalness:.65,envMapIntensity:1.3,side:D}),rc:std({color:0xe9e9e6,roughness:.5,metalness:.2,side:D}),
   rn:std({color:0x1a1b1e,roughness:.6,side:D}),rt:std({color:0xb6b5b0,roughness:.95,side:D,envMapIntensity:.4}),rp:std({map:tex(1024,512,perf,1/16,1/8),color:0xf4f6f8,roughness:.4,metalness:.55,envMapIntensity:.9,side:D}),rd:std({color:0x53575d,roughness:.6,metalness:.3,side:D})});
  // toitures à deux pentes de B et de CD (3,1 %, AUER 4197/02, 12 et 13, vérifié au laser) : découpe de l'emprise par le faîtage, hauteur en tout point
@@ -872,15 +872,25 @@ const gRet=grp(),gBE=grp(),gBP=grp();gBP.visible=false;Object.assign(CAT,{ret:['
   toitY=(b,x,z,h)=>{if(!b.rf)return b.roof;const[ox,oz,nx,nz,dr,p]=b.rf;let y=b.roof-p*Math.abs((x-ox)*nx+(z-oz)*nz-dr);if(b.hi&&(h===undefined?(x-ox)*b.hi[0]+(z-oz)*b.hi[1]<b.hi[2]:h))y+=b.hi[3];return y};
  const fR=(a,b,Q)=>{const L=Math.hypot(b[0]-a[0],b[1]-a[1]),t=[(b[0]-a[0])/L,(b[1]-a[1])/L];let n=[t[1],-t[0]];if(inP(Q,(a[0]+b[0])/2+n[0]*.6,(a[1]+b[1])/2+n[1]*.6))n=[-n[0],-n[1]];return{a,b,L,t,n,at:(u,d=0)=>[a[0]+t[0]*u+n[0]*d,a[1]+t[1]*u+n[1]*d]}};
  const sig=(nom,bg,fg)=>tex(1024,256,(g,w,h)=>{g.fillStyle=bg;g.fillRect(0,0,w,h);g.fillStyle=fg;g.textAlign='center';g.textBaseline='middle';let s=156;do{s-=6;g.font=`700 ${s}px "Segoe UI",Arial,sans-serif`}while(g.measureText(nom).width>w*.86);g.fillText(nom,w/2,h/2+4)});
+ const sigG=(nom,bg,fg,W,H)=>tex(768,Math.round(768*H/W),(g,w,h)=>{g.fillStyle=bg;g.fillRect(0,0,w,h);g.fillStyle=fg;g.textAlign='center';g.textBaseline='middle';let s=Math.round(h*.3);do{s-=4;g.font=`700 ${s}px "Segoe UI",Arial,sans-serif`}while(g.measureText(nom).width>w*.8);g.fillText(nom,w/2,h*.5)});
  const dSeg=(p,f)=>{const u=cl((p[0]-f.a[0])*f.t[0]+(p[1]-f.a[1])*f.t[1],0,f.L),q=f.at(u);return Math.hypot(p[0]-q[0],p[1]-q[1])};
  const mToitR=std({map:mIn.map,roughness:.9,envMapIntensity:.3,side:D});mToitR.color.copy(mIn.color);const G0=G,SK=[],CT=[],BL=RET.bats.map(b=>{const n=b.P.length;return{...b,E:b.P.map((p,i)=>fR(p,b.P[(i+1)%n],b.P)),yb:Math.min(...b.P.map(p=>hAt(p[0],p[1])))-1.5}});
  G=new Geo;
  // façade arrière de B : bardage horizontal nervuré gris moyen (GAM BATB002) ; inox poli miroir à plis verticaux de part et d'autre des entrées (photos d'octobre 2026)
- Object.assign(M,{rr:std({map:tex(64,128,(g,w,h)=>{g.fillStyle='#8c8f93';g.fillRect(0,0,w,h);for(let y=0;y<h;y+=8){g.fillStyle='rgba(255,255,255,.22)';g.fillRect(0,y,w,2);g.fillStyle='rgba(0,0,0,.25)';g.fillRect(0,y+5,w,2)}},1/2,1/1.6),roughness:.7,metalness:.15,envMapIntensity:.55,side:D}),
+ // tôle d'aluminium naturel micro-perforée (existant) : un arbre par module, dessiné par des perforations plus grosses et plus serrées, herbes au pied, joints des tôles (photos de la DP du 08/12/2026)
+ const arbre=(mw,mh)=>tex(Math.round(mw*96),Math.round(mh*96),(g,w,h)=>{const q=g.createLinearGradient(0,0,0,h);q.addColorStop(0,'#d3d7da');q.addColorStop(.6,'#c2c6ca');q.addColorStop(1,'#cbced1');g.fillStyle=q;g.fillRect(0,0,w,h);
+   for(let x=0;x<w;x+=2){g.fillStyle='rgba('+(rnd()>.5?'255,255,255':'70,78,88')+','+(rnd()*.05)+')';g.fillRect(x,0,2,h)}
+   g.fillStyle='rgba(88,98,108,.17)';for(let y=3;y<h;y+=6)for(let x=3+(y/6%2)*3;x<w;x+=6)g.fillRect(x,y,1.3,1.3);
+   const cx=w/2,R=Math.min(w*.47,h*.33),cy=h*.06+R*(mw<4?1.15:1),B=[];for(let i=0;i<20;i++){const a=rnd()*6.283,d=Math.sqrt(rnd())*R*.62;B.push([cx+Math.cos(a)*d,cy+Math.sin(a)*d*(mw<4?1.15:.9),R*(.3+rnd()*.16)])}
+   g.fillStyle='rgba(66,74,84,.82)';for(let y=2;y<cy+R*1.1;y+=4)for(let x=2+(y/4%2)*2;x<w;x+=4){let m=0;for(const b of B){const dd=Math.hypot(x-b[0],y-b[1])/b[2];if(dd<1)m=Math.max(m,1-dd*dd)}if(m>0&&rnd()<.34+m*.45){g.beginPath();g.arc(x,y,1+m*.9,0,6.3);g.fill()}}
+   for(let y=cy;y<h*.93;y+=4.5)for(const dx of[-1,0,1]){g.beginPath();g.arc(cx+dx*R*.035+Math.sin(y/40)*2,y,1.7,0,6.3);g.fill()}
+   for(let i=0;i<w/5;i++){const x=rnd()*w,hh=(.02+rnd()*.05)*h,k=(rnd()-.5)*.25;for(let y=h*.985;y>h*.985-hh;y-=4){g.beginPath();g.arc(x+(h*.985-y)*k,y,1.1,0,6.3);g.fill()}}
+   g.fillStyle='rgba(60,66,74,.5)';g.fillRect(0,0,1.5,h);g.fillRect(w-1.5,0,1.5,h);for(let i=1;i<3;i++)g.fillRect(0,h*i/3,w,1.2);if(mw>4)g.fillRect(w/2-.6,0,1.2,h)},1,1);
+ Object.assign(M,{rr:std({map:tex(512,256,(g,w,h)=>{g.fillStyle='#8f9092';g.fillRect(0,0,w,h);for(let y=0;y<4;y++)for(let x=0;x<2;x++){const k=(rnd()-.5)*.045;g.fillStyle=k>0?'rgba(255,255,255,'+k+')':'rgba(0,0,0,'+(-k)+')';g.fillRect(x*w/2,y*h/4,w/2,h/4)}g.fillStyle='rgba(52,55,60,.4)';for(let y=0;y<4;y++)g.fillRect(0,y*h/4,w,1.2);for(let x=0;x<2;x++)g.fillRect(x*w/2,0,1.2,h);g.fillStyle='rgba(255,255,255,.1)';for(let y=0;y<4;y++)g.fillRect(0,y*h/4+1.2,w,1)},1/8,1/4),roughness:.58,metalness:.28,envMapIntensity:.55,side:D}),
   rpl:std({map:tex(512,32,(g,w,h)=>{let x=0;while(x<w){const l=3+rnd()*rnd()*28|0,k=150+rnd()*100|0;g.fillStyle=`rgb(${k},${k+4},${k+9})`;g.fillRect(x,0,l,h);g.fillStyle='rgba(30,34,40,.35)';g.fillRect(x,0,1,h);x+=l}},1/3,1),roughness:.08,metalness:.95,envMapIntensity:1.4,side:D}),
-  rpa:std({map:tex(512,512,(g,w,h)=>{perf(g,w,h);const A=(x,y,r,t)=>{g.fillStyle='rgba(70,82,92,.55)';g.fillRect(x-r*.07,y,r*.14,h-y);for(let i=0;i<26;i++){const a=rnd()*6.28,d=rnd()*r;g.beginPath();g.arc(x+Math.cos(a)*d,y-r*.2+Math.sin(a)*d*.8,r*(.25+rnd()*.3),0,6.3);g.fill()}};A(w*.27,h*.42,w*.17);A(w*.74,h*.5,w*.15)},1/5,1/6),roughness:.45,metalness:.5,envMapIntensity:.8,side:D}),
-  // projet de la DP : inox poli miroir à ondes verticales (type Chaotic), reflets irréguliers
-  rmo:std({map:tex(512,64,(g,w,h)=>{for(let x=0;x<w;x++){const k=168+Math.sin(x/w*Math.PI*2*14)*46+Math.sin(x/w*Math.PI*2*37+1.3)*18+(rnd()-.5)*10|0;g.fillStyle=`rgb(${k},${k+5},${k+11})`;g.fillRect(x,0,1,h)}},1/2.4,1),roughness:.1,metalness:.96,envMapIntensity:1.5,side:D})});
+  rpa:std({map:arbre(3,7.75),roughness:.36,metalness:.74,envMapIntensity:1,side:D}),rpa6:std({map:arbre(6.5,8.8),roughness:.36,metalness:.74,envMapIntensity:1,side:D}),
+  // projet de la DP : inox poli miroir à plis verticaux irréguliers (type Chaotic) : la matière même du projet de bardage du bâtiment A (tôle miroir cannelée, a3.js)
+  rmo:std({map:tFl,normalMap:tFn,roughness:.12,metalness:.9,envMapIntensity:1.15,side:D})});
  const EF0=RET.ef0,ext=(b,f)=>{const m=f.at(f.L/2,1.2);return!BL.some(o=>o!==b&&o.id===b.id&&inP(o.P,m[0],m[1]))},prin=(b,f)=>RET.cells.some(c=>c.b===b.id&&!c.bas&&dSeg(c.f,f)<3);
  for(const b of BL){
   for(const f of b.E){const ex=ext(b,f),pr=prin(b,f);
@@ -910,7 +920,7 @@ const gRet=grp(),gBE=grp(),gBP=grp();gBP.visible=false;Object.assign(CAT,{ret:['
  // façades commerciales : sas vitré, inox miroir, écran perforé, enseigne
  for(const c of RET.cells){const L=BL.filter(b=>b.id===c.b);let best=null;for(const b of L)for(const f of b.E){if(!ext(b,f))continue;const d=dSeg(c.f,f);if(!best||d<best.d)best={b,f,d}}
   const{b,f}=best,us=c.P.map(p=>[(p[0]-f.a[0])*f.t[0]+(p[1]-f.a[1])*f.t[1],Math.abs((p[0]-f.a[0])*f.n[0]+(p[1]-f.a[1])*f.n[1])]).filter(q=>q[1]<1.6).map(q=>cl(q[0],0,f.L)),u0=Math.min(...us),u1=Math.max(...us),W=u1-u0,uc=(u0+u1)/2,s=solF(f,uc);c.top=b.top;c.yb=b.yb;
-  if(!(W>3)||c.nom==='Electro Dépôt'||c.nom==='O Discount')continue;
+  if(!(W>3)||b.id==='B'||b.perf||c.nom==='Electro Dépôt'||c.nom==='O Discount')continue;
   // EF, niveau bas côté route de Garges : vitrine sous la casquette basse (de -0,80 à +1,00 m autour du niveau 0, saillie 1,70 m, AUER 4197/63 et 64), enseigne sur la casquette
   if(c.bas){const we=Math.min(7,W*.5),yc=Math.min(s+3,EF0-.85),hs=Math.min(1.1,(W-2)/4);mur(f,uc-we/2,uc+we/2,s,yc,'rv',.15);boite(f,u0,u1,EF0-.8,EF0+1,0,1.7,'rg','rg','rn');pose(f,uc,EF0+.1,hs*4,hs,sig(c.nom,c.col[0],c.col[1]),1.76,gRet);continue}
   const B_=b.id==='B',CD=b.perf,we=B_?6.16:CD?9:Math.min(10,Math.max(3.2,W*.42)),hv=B_?3.45:CD?3.9:Math.min(3.6,EF0+6.8-s-.6);
@@ -923,7 +933,7 @@ const gRet=grp(),gBE=grp(),gBP=grp();gBP.visible=false;Object.assign(CAT,{ret:['
   // Electro Dépôt : lettres noires sur le bandeau gris en saillie (photo d'octobre 2026)
   if(b.bois&&c.nom==='Electro Dépôt'){const h=1.6;pose(f,uc,EF0+6.8+(b.top-EF0-6.8)/2,h*7,h,sig(c.nom.toUpperCase(),c.col[0],c.col[1]),.97,gRet);continue}
   const hs=B_?Math.min(2.6,76.48-ZR-.25-(s+hv+.5)):Math.min(CD?4.4:2.7,(W-1.5)/4.2,(b.top-s-hv-1.3)),ws=B_?5.5:hs*4,yc=B_?76.48-ZR-.25-hs/2:CD?b.top-1.1-hs/2:Math.min(s+hv+.75+hs/2+(EF0+6.8-.9-(s+hv+.75)-hs)/2,EF0+6.8-.5-hs/2);
-  if(!CD)boite(f,uc-ws/2-.2,uc+ws/2+.2,yc-hs/2-.18,yc+hs/2+.18,0,.32,'rn','rn','rn');pose(f,uc,yc,ws,hs,sig(CD?c.nom.toLowerCase():c.nom,c.col[0],c.col[1]),CD?.12:.36,gRet);
+  if(!CD)boite(f,uc-ws/2-.2,uc+ws/2+.2,yc-hs/2-.18,yc+hs/2+.18,0,.32,'rn','rn','rn');pose(f,uc,yc,ws,hs,sig(CD?c.nom.toLowerCase():c.nom,c.col[0],c.col[1]),CD?.12:.36,gRet)
 }
  G.done(gRet);
  // bardage du retail : zones d'intervention de la déclaration préalable (Atelier AZ, planches DPC4 du 08/12/2026, cerfa 16702*02 signé le 08/12/2026),
@@ -932,32 +942,52 @@ const gRet=grp(),gBE=grp(),gBP=grp();gBP.visible=false;Object.assign(CAT,{ret:['
  {const K=.0254/72*300,FA=[];for(const b of BL)for(const f of b.E)if(ext(b,f))FA.push(f);
   const morc=(C,s0,s1,fn)=>{let s=0;for(let i=0;i+1<C.length;i++){const a=C[i],b=C[i+1],L=Math.hypot(b[0]-a[0],b[1]-a[1]),x0=Math.max(s0,s),x1=Math.min(s1,s+L);
     if(x1-x0>.05){const P=t=>[a[0]+(b[0]-a[0])*(t-s)/L,a[1]+(b[1]-a[1])*(t-s)/L],p=P(x0),q=P(x1),f=FA.find(f=>dSeg(p,f)<.8&&dSeg(q,f)<.8);
-     if(f){const u=r=>cl((r[0]-f.a[0])*f.t[0]+(r[1]-f.a[1])*f.t[1],0,f.L);let u0=u(p),u1=u(q);if(u0>u1)[u0,u1]=[u1,u0];fn(f,u0,u1)}}s+=L}},
-   pan=(C,s0,s1,y0,y1,m,d)=>morc(C,s0,s1,(f,u0,u1)=>{const s=solF(f,(u0+u1)/2);mur(f,u0,u1,y0(s),y1(s),m,d||.14)}),
+     if(f){const u=r=>cl((r[0]-f.a[0])*f.t[0]+(r[1]-f.a[1])*f.t[1],0,f.L);let u0=u(p),u1=u(q),X0=x0,X1=x1;if(u0>u1){[u0,u1]=[u1,u0];[X0,X1]=[x1,x0]}fn(f,u0,u1,X0,X1)}}s+=L}},
+   // un panneau rapporté : caisson en saillie de 0,42 m (0,30 m pour le bardage bois), face à coordonnées de texture propres (un arbre par module de 3 m sur B, de 6,5 m sur CD et EF ; plis de l'inox continus d'un panneau à l'autre)
+   face=(f,u0,u1,y0,y1,d,m,U0,U1,v0,v1)=>{const a=f.at(u0,d),b=f.at(u1,d);G.tri(m,[a[0],y0,a[1]],[b[0],y0,b[1]],[b[0],y1,b[1]],[[U0,v0],[U1,v0],[U1,v1]]);G.tri(m,[a[0],y0,a[1]],[b[0],y1,b[1]],[a[0],y1,a[1]],[[U0,v0],[U1,v1],[U0,v1]])},
+   pan=(C,s0,s1,y0,y1,m,d,mod,ref)=>morc(C,s0,s1,(f,u0,u1,X0,X1)=>{const s=solF(f,(u0+u1)/2),a=y0(s),b=y1(s),e=d||(m==='rb'?.3:.42),ms=m==='rmo'||m==='rb'?m:'rc';boite(f,u0,u1,a,b,0,e,m==='rp'?m:ms,ms,'rn');
+    if(m==='rmo')face(f,u0,u1,a,b,e+.03,m,X0,X1,3.6,10.55);else if(m==='rpa'||m==='rpa6'){const o=ref?ref[0]:s0,W=ref?ref[1]:(s1-s0)/Math.max(1,Math.round((s1-s0)/(mod||(m==='rpa6'?6.3:3)))),ya=ref?ref[2](s):a,yb=ref?ref[3](s):b;face(f,u0,u1,a,b,e+.03,m,(X0-o)/W,(X1-o)/W,(a-ya)/(yb-ya),(b-ya)/(yb-ya))}}),
    Z=(L,x0)=>L.map(([a,b])=>[Math.max(0,(a-x0)*K),(b-x0)*K]),sol=s=>s-.3;
   // B, façade commerciale (casquette de 285,0 à 1945,9 pt = 175,8 m) : 16 panneaux, plus le retour du pignon ouest sur 16 m ; haut à 74,77 NGF
   const CB=[BL[0].E[2].b,BL[0].E[2].a,BL[1].E[2].a,BL[2].E[3].a],CG=[BL[0].E[3].a,BL[0].E[3].b],hB=()=>74.77-ZR,
    ZB=Z([[210.2,325.4],[382.7,411.1],[469.3,508],[566.1,599.2],[684.4,712.4],[770.8,799.3],[897.5,925.8],[1056.4,1084.6],[1171.7,1199.1],[1257.2,1285.6],[1314.4,1342.8],[1400.8,1429.4],[1532.1,1560.3],[1690.3,1719],[1792.1,1820.5],[1878.7,1945.9]],285),
   // CD, façade commerciale (axes A à P, 516,5 à 1592,8 pt) : trois panneaux de 8,80 m, dont le bas sur 2,60 m change
-   CC=[BL[3].E[1].a,BL[3].E[1].b],ZC=Z([[514.2,635],[980.5,1192.7],[1482.9,1595.1]],516.5),ZS=Z([[514.2,634],[980.5,1038.2],[1066.6,1192.7],[1482.9,1595.1]],516.5),
+   CC=[BL[3].E[1].a,BL[3].E[1].b],ZC=Z([[514.2,635],[980.5,1192.7],[1482.9,1595.1]],516.5),
   // EF : façade d'Electro Dépôt (25,19 m sur 6,61 m et 14,26 m sur 5,49 m) et façade ouest d'O'Discount (24,19 m sur 6,86 m), sous le bandeau
-   CE=[[314,127],[335,132],[373,140]],CO=[[388,146],[384,156],[379,169],[355,210]],cap=h=>s=>Math.min(s+h,EF0+6.8),
-   ZE=Z([[437.3,675.2]],437.3).map(z=>[...z,6.61]).concat(Z([[790.4,925.1]],437.3).map(z=>[...z,5.49]));
+   CE=[[314,127],[335,132],[373,140]],CO=[[388,146],[384,156],[379,169],[355,210]],cap=h=>s=>Math.min(s+h,EF0+6.8),SC=(1052.4-516.5)*K,hC=s=>s+8.8,
+   ZE=Z([[437.3,675.2]],437.3).map(z=>[...z,6.61,5.04]).concat(Z([[790.4,925.1]],437.3).map(z=>[...z,5.49,4.75]));
   for(const[g,pro]of[[gBE,0],[gBP,1]]){G=new Geo;
    for(const[a,b]of ZB)pan(CB,a,b,sol,hB,pro?'rmo':'rpa');pan(CG,0,16.2,sol,hB,pro?'rmo':'rpa');
-   for(const[a,b]of ZC)pan(CC,a,b,pro?s=>s+2.6:sol,s=>s+8.8,'rpa',pro?.14:.15);if(pro)for(const[a,b]of ZS)pan(CC,a,b,sol,s=>s+2.6,'rmo',.16);
-   for(const[a,b,h]of ZE)pan(CE,a,b,sol,cap(h),pro?'rb':'rpa');pan(CO,0,24.19,sol,cap(6.86),pro?'rb':'rpa');
+   for(const[a,b]of ZC){const ref=[a,(b-a)/Math.max(1,Math.round((b-a)/7.5)),sol,hC],bas=pro?s=>s+2.6:sol;
+    for(const[p,q,y]of a<SC&&SC<b?[[a,SC-4.5,bas],[SC-4.5,SC+4.5,s=>s+4.15],[SC+4.5,b,bas]]:[[a,b,bas]]){pan(CC,p,q,y,hC,'rpa6',0,0,ref);if(pro&&y===bas)pan(CC,p,q,sol,s=>s+2.6,'rmo',.47)}}
+   for(const[a,b,h,w]of ZE)pan(CE,a,b,sol,cap(h),pro?'rb':'rpa6',0,w);
+   {const hO=cap(6.86);pan(CO,0,11.7,sol,hO,pro?'rb':'rpa6',0,0,[0,3.9,sol,hO]);pan(CO,11.7,17.3,s=>s+3.75,hO,pro?'rb':'rp');pan(CO,17.3,24.19,sol,hO,'rb')}
    G.done(g);g.traverse(e=>{if(e.isMesh){e.castShadow=true;e.receiveShadow=true}})}
   // éléments communs aux deux états : porte 4UP de CD, entrée et enseignes d'Electro Dépôt (élévations de la DP)
-  G=new Geo;morc(CC,(1040-516.5)*K,(1064.8-516.5)*K,(f,u0,u1)=>{const s=solF(f,(u0+u1)/2);mur(f,u0,u1,s,s+2.3,'rd',.2)});
+  G=new Geo;
+  // CD : entrée vitrée de 9,00 x 3,90 m (GAM BATCD002) au droit de la porte de l'écran central (élévation de la DP), lettres orange posées sur le bardage au-dessus de l'écran (photo de la DP),
+  // deux portes à quatre unités de passage sur la façade grise (files D-E et L de l'élévation)
+  {const cd=RET.cells.find(c=>c.b==='CD'),let_=(nom,col)=>tex(1024,205,(g,w,h)=>{g.clearRect(0,0,w,h);g.fillStyle=col;g.textAlign='center';g.textBaseline='alphabetic';let s=176;do{s-=4;g.font=`800 ${s}px "Segoe UI",Arial,sans-serif`}while(g.measureText(nom).width>w*.97);g.fillText(nom,w/2,h*.74)});
+   morc(CC,SC-4.5,SC+4.5,(f,u0,u1)=>{const uc=(u0+u1)/2,s=solF(f,uc),hv=3.9;mur(f,u0,u1,s,s+hv,'rv',.24);for(const x of[-4.47,-3.15,-1.05,1.05,3.15,4.47]){const q=f.at(uc+x,.26);G.box('rn',q[0],s,q[1],.08,hv,.08)}
+    {const q=f.at(u0,.26),r=f.at(u1,.26);G.wall('rn',q[0],q[1],r[0],r[1],s+2.25,s+2.32)}boite(f,u0,u1,s+hv,s+hv+.25,0,1.6,'rc','rc','rn');if(cd)pose(f,uc,s+10.45,21,4.2,let_(cd.nom.toLowerCase(),cd.col[1]),.5,gRet)});
+   for(const x of[786,1339])morc(CC,(x-516.5)*K-1.7,(x-516.5)*K+1.7,(f,u0,u1)=>{const s=solF(f,(u0+u1)/2);mur(f,u0,u1,s,s+3.1,'rd',.07);mur(f,(u0+u1)/2-.03,(u0+u1)/2+.03,s,s+3.1,'rn',.09)})}
+  // B : dix sas vitrés de 6,16 x 3,45 m aux emplacements de l'élévation de la DP (murs-rideaux VEC, chacun entre deux caissons ; abscisses en mètres depuis l'angle ouest),
+  // passage central de 2,50 m (GAM BATB002, détail 02) ; au-dessus, panneau d'enseigne à la couleur de la marque sur la largeur du sas, fixation haute à 76,48 NGF (AUER 4197/16)
+  {const cb=RET.cells.filter(c=>c.b==='B');for(const[sc,k]of[[16.42,0],[26.67,1],[48.32,2],[71.25,3],[78.21,4],[99.81,5],[115.02,6],[138.4,7],[145.3,7],[165.58,8]])morc(CB,sc-3.08,sc+3.08,(f,u0,u1)=>{const c=cb[k];if(!c||u1-u0<6)return;const uc=(u0+u1)/2,s=solF(f,uc),hv=3.45,y0=s+hv+.28,y1=76.48-ZR;
+    mur(f,u0,u1,s,s+hv,'rv',.24);for(const x of[-3.04,-1.3,1.3,3.04]){const q=f.at(uc+x,.26);G.box('rn',q[0],s,q[1],.08,hv,.08)}
+    {const q=f.at(u0,.26),r=f.at(u1,.26);G.wall('rn',q[0],q[1],r[0],r[1],s+2.55,s+2.62)}
+    boite(f,u0,u1,s+hv,s+hv+.28,0,.62,'rc','rc','rn');boite(f,u0+.04,u1-.04,y0,y1,0,.52,'rn','rn','rn');pose(f,uc,(y0+y1)/2,u1-u0-.2,y1-y0-.12,sigG(c.nom,c.col[0],c.col[1],u1-u0-.2,y1-y0-.12),.545,gRet)})}
   const ce=RET.cells.find(c=>c.nom==='Electro Dépôt'),bE=RET.bats.find(b=>b.id==='EF'),co=RET.cells.find(c=>c.nom==='O Discount');
-  // façade ouest de l'aile est : entrée vitrée et enseigne d'O'Discount dans la zone de 24,19 m, deux panneaux à arbres conservés plus au sud (26,6 à 34,1 m et 53,6 à 58,1 m)
-  morc(CO,14.3,19.4,(f,u0,u1)=>{const s=solF(f,(u0+u1)/2);mur(f,u0,u1,s,s+3.3,'rv',.24);for(let u=u0;u<u1+.01;u+=(u1-u0)/4){const q=f.at(u,.26);G.box('rn',q[0],s,q[1],.07,3.3,.07)}boite(f,u0-.3,u1+.3,s+3.3,s+3.5,0,1.2,'rc','rc','rn');
-   if(co)pose(f,(u0+u1)/2,s+4.75,6.4,1.6,sig(co.nom,co.col[0],co.col[1]),.3,gRet)});
-  for(const[a,b]of[[26.6,34.1],[53.6,58.1]])pan(CO,a,b,sol,cap(7),'rpa');
+  // façade ouest de l'aile est : entrée vitrée (11,7 à 17,3 m) et enseigne d'O'Discount dans la zone de 24,19 m, deux panneaux à arbre conservés plus au sud (26,1 à 30,2 m et 52,1 à 56,1 m, élévation de la DP)
+  morc(CO,11.7,17.3,(f,u0,u1)=>{const s=solF(f,(u0+u1)/2);mur(f,u0,u1,s,s+3.5,'rv',.24);for(let u=u0;u<u1+.01;u+=(u1-u0)/4){const q=f.at(u,.26);G.box('rn',q[0],s,q[1],.07,3.5,.07)}boite(f,u0,u1,s+3.5,s+3.75,0,1.2,'rc','rc','rn');
+   pose(f,(u0+u1)/2,s+5.2,6.6,1.75,tex(1024,272,(g,w,h)=>{g.clearRect(0,0,w,h);g.fillStyle='#2f9e3a';g.beginPath();g.arc(140,h/2,118,0,6.3);g.fill();g.fillStyle='#fff';g.beginPath();g.arc(140,h/2,84,0,6.3);g.fill();g.fillStyle='#d8232a';g.beginPath();g.arc(140,h/2+6,52,0,6.3);g.fill();
+    g.font='italic 900 178px "Segoe UI",Arial,sans-serif';g.textBaseline='middle';g.lineJoin='round';g.lineWidth=16;g.strokeStyle='#fff';g.strokeText('discount',286,h/2+4);g.fillStyle='#d8232a';g.fillText('discount',286,h/2+4)}),.5,gRet)});
+  // façade ouest de l'aile est, au-delà de la zone d'O'Discount : bardage en lames de bois horizontales (existant, inchangé) entre les deux panneaux à arbre conservés
+  morc(CO,30.2,52.1,(f,u0,u1)=>{const s=solF(f,(u0+u1)/2);mur(f,u0,u1,s-.3,cap(6.86)(s),'rb',.1)});
+  for(const[a,b]of[[26.1,30.2],[52.1,56.1]])pan(CO,a,b,sol,cap(7),'rpa6');
   morc(CE,(940-437.3)*K-2.4,(940-437.3)*K+2.4,(f,u0,u1)=>{const s=solF(f,(u0+u1)/2);mur(f,u0,u1,s,s+3.1,'rv',.24);boite(f,u0-.4,u1+.4,s+3.1,s+3.35,0,1.4,'rc','rc','rn')});
   if(ce){morc(CE,(865-437.3)*K-.1,(865-437.3)*K+.1,(f,u0)=>pose(f,u0,EF0+6.8+(bE.top-EF0-6.8)/2,11.2,1.6,sig('ELECTRO DÉPÔT',ce.col[0],ce.col[1]),.97,gRet));
-   const to=tex(640,400,(g,w,h)=>{g.fillStyle='#f6a200';g.fillRect(0,0,w,h);g.fillStyle='#161616';g.textBaseline='middle';g.font='800 70px "Segoe UI",Arial,sans-serif';['ÉLECTROMÉNAGER','IMAGE • SON','MULTIMÉDIA'].forEach((t,i)=>g.fillText(t,34,82+i*118))});
+   const to=tex(640,400,(g,w,h)=>{g.fillStyle='#f6a200';g.fillRect(0,0,w,h);g.fillStyle='#161616';g.textBaseline='middle';let s=74;do{s-=2;g.font=`800 ${s}px "Segoe UI",Arial,sans-serif`}while(g.measureText('ÉLECTROMÉNAGER').width>w-68);['ÉLECTROMÉNAGER','IMAGE • SON','MULTIMÉDIA'].forEach((t,i)=>g.fillText(t,34,82+i*118))});
    morc(CE,(734-437.3)*K-.1,(734-437.3)*K+.1,(f,u0)=>{const s=solF(f,u0);pose(f,u0,(s+.7+Math.min(s+7.4,EF0+6.8))/2,11.5,Math.min(s+7.4,EF0+6.8)-s-.7,to,.2,gRet)})}
   // édicules du parking de EF (AUER 4197/66 B, « Édicules sur parking », 2011) : accès au sous-sol. Édicule 1, escalier et ascenseur : 6,90 m de long,
   // 2,76 à 3,15 m de large, cabine à ossature de tubes 160 x 160 (RAL 9002) couverte sur 4,20 m, sommet à +4,00 m pour une dalle à +0,46 m ;
@@ -1165,7 +1195,7 @@ const taille=()=>{C.aspect=innerWidth/innerHeight;C.updateProjectionMatrix();R.s
 taille();vue();soleil(13);go(...V.Ensemble,4.2);Object.assign(cam,{t:new T.Vector3(20,0,20),r:1240,th:goal.b.th-1.1,ph:.12});goal.a={t:cam.t.clone(),r:cam.r,th:cam.th,ph:cam.ph};if(calm)goal.k=1;
 // programmes graphiques compilés en parallèle avant la première image : le chargement est deux fois plus court
 {let parti=0;const go0=()=>{if(!parti){parti=1;requestAnimationFrame(boucle)}};try{R.compileAsync(S,C).then(go0,go0)}catch{go0()}setTimeout(go0,25000)}
-window.maquette={go,V,ossature,ossMode:()=>ossMode,bardage:projetB,loisirs,choisir:c=>choisir(cells.find(q=>q.code===c||q.nom===c),true),soleil,niveau,coupe,pied,cellules:()=>cells,marche:(n,x,z,a)=>{pied(false);niveau(n);pied(true);Object.assign(walk,{x,z,a});kick(3)},bloque,pos:()=>walk,info:()=>R.info.render,stop:()=>{if(goal)goal.k=1;kick(4)}};
+window.maquette={go,V,dp:v=>{gBP.visible=!!v;gBE.visible=!v;R.shadowMap.needsUpdate=true;majEtat();kick(3)},ossature,ossMode:()=>ossMode,bardage:projetB,loisirs,choisir:c=>choisir(cells.find(q=>q.code===c||q.nom===c),true),soleil,niveau,coupe,pied,cellules:()=>cells,marche:(n,x,z,a)=>{pied(false);niveau(n);pied(true);Object.assign(walk,{x,z,a});kick(3)},bloque,pos:()=>walk,info:()=>R.info.render,stop:()=>{if(goal)goal.k=1;kick(4)}};
 
 
 /*UIC-DEBUT*/
