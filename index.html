@@ -291,7 +291,10 @@ function etape(i){const L=c.presentation;pas=Math.max(0,Math.min(L.length-1,i));
 function presenter(){ferme();if(apied)c.pied.sortir();if(c.fermerFiche)c.fermerFiche();if(typeof c.presentation==='function'){c.presentation();return}garde=photo();document.body.classList.add('u-pres');pres.hidden=false;etape(0);pres.querySelector('.s').focus({preventScroll:true})}
 function finPres(){if(pas<0)return;pas=-1;pres.hidden=true;document.body.classList.remove('u-pres');pose(garde);c.vues.ensemble();relire();maj()}
 function reinit(){ferme();if(pas>=0){pas=-1;pres.hidden=true;document.body.classList.remove('u-pres')}if(apied)c.pied.sortir();if(c.fermerFiche)c.fermerFiche();pose(init);c.vues.ensemble();relire();maj()}
-function monter(cfg){c=cfg;X=TX[c.langue||'fr'];card=Q('#card');if(card)card.classList.add('uf');
+function monter(cfg){c=cfg;
+ // une ossature isolée se quitte dès qu'on change un élément, un projet, ou qu'on cherche un lieu
+ if(c.seuls){const q=()=>{if(c.seuls.includes(c.modes.get()))c.modes.set(c.modes.liste[0].id)};for(const r of[...(c.elements||[]),...(c.projets||[])]){const s=r.set;r.set=v=>{q();s(v)}}const l=c.recherche.liste;c.recherche.liste=()=>l().map(o=>({...o,aller:()=>{q();o.aller()}}))}
+ X=TX[c.langue||'fr'];card=Q('#card');if(card)card.classList.add('uf');
  rappel=bouton('',()=>{if(nomP!=='projets')ouvre('projets')});tete=E('div',{id:'u-tete',class:'u uv'},E('h1',{},c.nom),c.ville?E('p',{},c.ville):null,rappel);
  const bn=E('button',{type:'button',id:'u-nord',class:'ic','aria-label':X.nord,title:X.nord,on:{click:()=>{c.nord();maj()}}});if(c.boussole){c.boussole.removeAttribute('tabindex');c.boussole.removeAttribute('role');bn.append(c.boussole)}
  bR=E('button',{type:'button',id:'u-reinit',on:{click:reinit}},ico('reinit'),X.reinit);
@@ -310,7 +313,8 @@ function monter(cfg){c=cfg;X=TX[c.langue||'fr'];card=Q('#card');if(card)card.cla
  // l'état d'ouverture de la caméra se lit une fois son mouvement d'arrivée terminé
  setTimeout(lire,400);
  return api}
-let lireN=0;const lire=()=>{if(c.enMouvement&&c.enMouvement()&&lireN++<80){setTimeout(lire,150);return}lireN=0;if(c.camera)cam0=c.camera();bR.hidden=!change()},relire=()=>{cam0=null;setTimeout(lire,300)};
+// ?presentation=3 dans l'adresse ouvre directement la troisième étape
+let lireN=0,lien=0;const lire=()=>{if(c.enMouvement&&c.enMouvement()&&lireN++<80){setTimeout(lire,150);return}lireN=0;if(c.camera)cam0=c.camera();bR.hidden=!change();if(!lien){lien=1;const n=+new URLSearchParams(location.search).get('presentation');if(n>=1&&Array.isArray(c.presentation)){presenter();etape(n-1)}}},relire=()=>{cam0=null;setTimeout(lire,300)};
 // étiquettes : jamais sous un bouton, jamais coupées, huit au plus sur téléphone en vue d'ensemble. L : {l, x, y, vu, ok, sel} déjà triées
 function etiquettes(L,loin){const W=innerWidth,H=innerHeight,now=performance.now();if(now-zt>250){zt=now;zones=[];for(const s of['#u-tete','#u-droite','#u-barre','#u-panneau','#u-pres','#card','#u-credit','#u-quit']){const e=Q(s);if(!e||e.hidden)continue;if(s==='#u-droite'){for(const b of e.children){const r=b.getBoundingClientRect();if(r.width>2)zones.push([r.left-5,r.top-5,r.right+5,r.bottom+5])}continue}const r=e.getBoundingClientRect();if(r.width>2&&r.height>2)zones.push([r.left-5,r.top-5,r.right+5,r.bottom+5])}}
  const box=zones.slice(),max=tel()||couche()?(loin?8:14):70;let n=0;
@@ -1506,14 +1510,25 @@ window.maquette={go,V,dp:projetRetail,ossature,ossMode:()=>ossMode,bardage:proje
 
 /*UIC-DEBUT*/
 // ---------- interface commune : raccord au moteur des maquettes (Waves, L'Atoll, My Place, Ma Petite Madelaine)
-let uOK=false;C.layers.enableAll();
+let uOK=false,uMasque=-1,uIsole=false,uFond=null;C.layers.enableAll();RC.layers.enableAll();
+// ce que la caméra voit : les calques allumés, ou le seul calque 30 quand une ossature est isolée
+const uVoit=()=>{C.layers.mask=uIsole?1<<30:uMasque};
 // un calque = une série d'objets affichés ou masqués ensemble, sans toucher aux projets ni aux groupes du moteur
-const calque=(n,objets)=>{for(const o of objets)o.layers.set(n);return{get:()=>C.layers.isEnabled(n),set:v=>{if(v)C.layers.enable(n);else C.layers.disable(n);R.shadowMap.needsUpdate=true;kick(4)}}};
+const calque=(n,objets)=>{for(const o of objets)o.layers.set(n);return{get:()=>!!(uMasque&1<<n),set:v=>{uMasque=v?uMasque|1<<n:uMasque&~(1<<n);uVoit();R.shadowMap.needsUpdate=true;kick(4)}}};
+// montre ces groupes seuls sur fond sombre, sans changer l'état du reste ; isoler(null) rend le site
+const isoler=garde=>{const v=!!garde;if(v){for(const g of garde)g.traverse(o=>o.layers.enable(30));S.traverse(o=>{if(o.isLight)o.layers.enable(30)})}
+ if(v&&!uIsole){uFond=S.background;S.background=new T.Color(0x1c1a18);S.fog.color.set(0x1c1a18)}if(!v&&uIsole)S.background=uFond;
+ const f=uIsole&&!v;uIsole=v;uVoit();document.body.classList.toggle('seule',v);if(f)soleil(+$('#h').value);R.shadowMap.needsUpdate=true;kick(4)};
+const uTel=()=>C.aspect<.8;
+// coupe horizontale de l'enveloppe des bâtiments : le plan n'est posé sur une matière que le temps de dessiner ces objets, le mobilier qui partage la matière reste entier
+const uCoupe=(objets,max,ouvre)=>{let h=max,pose=false;const plan=new T.Plane(new T.Vector3(0,-1,0),max),P=[plan];
+ const branche=v=>{if(v===pose)return;pose=v;R.localClippingEnabled=v;for(const o of objets){if(v){o.userData.cp=[o.onBeforeRender,o.onAfterRender,o.castShadow];const[a,b]=o.userData.cp;o.castShadow=false;o.onBeforeRender=function(r,s,c,g,m,k){m.clippingPlanes=P;a.call(this,r,s,c,g,m,k)};o.onAfterRender=function(r,s,c,g,m,k){m.clippingPlanes=null;b.call(this,r,s,c,g,m,k)}}else{[o.onBeforeRender,o.onAfterRender,o.castShadow]=o.userData.cp}}};
+ return{id:'coupe',nom:'Hauteur de coupe des bâtiments',min:1,max,pas:.1,get:()=>h,set:v=>{h=v;plan.constant=v;const c=v<max-.05;branche(c);if(c&&ouvre)ouvre();R.shadowMap.needsUpdate=true;kick(4)},texte:v=>v>max-.05?'Bâtiments entiers':v.toFixed(1).replace('.',',')+' m',gauche:'Au-dessus du sol'}};
 const meshes=(g,f)=>{const L=[];g.traverse(o=>{if((o.isMesh||o.isLineSegments||o.isPoints)&&(!f||f(o)))L.push(o)});return L};
 const uNord=()=>{const a=-uAngle*rad,n=cam.th+Math.atan2(Math.sin(a-cam.th),Math.cos(a-cam.th));goal={a:{t:cam.t.clone(),r:cam.r,th:cam.th,ph:cam.ph},b:{t:cam.t.clone(),r:cam.r,th:n,ph:cam.ph},k:0,d:1.3};kick()};
 {const p0=pied;pied=v=>{p0(v);if(uOK)UIC.api.surPied(!!walk)}}
 let uTouche=false;addEventListener('pointerup',e=>{if(e.target===cv){uTouche=true;setTimeout(()=>{uTouche=false})}},true);
-{const c0=choisir;choisir=(o,v)=>{const p=uOK&&uTouche&&UIC.api.panneau();c0(o,v);if(!uOK)return;if(sel)UIC.api.surFiche();else if(p&&!v&&(UIC.api.tel()||UIC.api.couche()))UIC.api.fermer();else UIC.api.maj()}}
+{const c0=choisir;choisir=(o,v)=>{if(uIsole&&o&&!v)return;const p=uOK&&uTouche&&UIC.api.panneau();c0(o,v);if(!uOK)return;if(sel)UIC.api.surFiche();else if(p&&!v&&(UIC.api.tel()||UIC.api.couche()))UIC.api.fermer();else UIC.api.maj()}}
 const uTri=(a,b)=>(b.o===sel)-(a.o===sel)||(b.o.nw||0)-(a.o.nw||0)||(b.o.surf||1)/b.d-(a.o.surf||1)/a.d;
 const uCommun=()=>({dessiner:()=>kick(4),
  camera:()=>[cam.t.x,cam.t.y,cam.t.z,cam.r,Math.sin(cam.th),Math.cos(cam.th),cam.ph],enMouvement:()=>!!goal,nord:uNord,boussole:$('#n'),
@@ -1530,6 +1545,7 @@ const uAngle=71.4;
  const voir=k=>{pied(false);if(EXT.includes(k))niveau(0);else lieu1(k);go(...(C.aspect<.8&&PV[k]||V[k]))},cadrer=(x,y,z,r,az,el)=>{pied(false);niveau(0);if(C.aspect<.8&&el<20){r*=.55;el=Math.max(el,18)}go(x,y,z,r,az,el)};
  const cT=calque(1,meshes(gTop)),cF=calque(2,meshes(gFac)),cA=calque(3,meshes(S,o=>o.material===lm)),cV=calque(4,meshes(S,o=>o.material===cm||o.material===cm2)),cB=calque(5,meshes(S,o=>o.userData.vois));
  const img='Image de principe, sans étude',P=(id,nom,statut,get,set,vue)=>({id,nom,statut,get,set,voir:()=>cadrer(...vue)});
+ const cad=(o,t)=>{if(uTel()){pied(false);niveau(0);go(...t)}else cadrer(...o)};
  const vPas=()=>C.aspect<.8?[100,1.5,60.5,28,76,25]:[100,3.4,60,40,22,7];
  const pj=[P('dp','Bardage du retail','Déclaration préalable du 08/12/2026',()=>gBP.visible,v=>{gBP.visible=v;gBE.visible=!v;R.shadowMap.needsUpdate=true;majEtat();kick(3)},[200,1,104,150,-29,11]),
   P('loisirs','Pôle loisirs','Permis modificatif de novembre 2026',()=>gPL.visible,loisirs,[PLD.c[0]+14,2,PLD.c[1]+22,205,-30,27]),
@@ -1540,10 +1556,11 @@ const uAngle=71.4;
   P('angle','Vitrine d’angle','Hypothèse, sans étude',()=>angR,v=>projetB(gPr.visible,sousA,vitR,v),[-88,6,-92,80,232,26])];
  const seul=(...ids)=>pj.forEach(p=>{const v=ids.includes(p.id);if(p.get()!==v)p.set(v)});
  const NIVS=['complet','galerie','bas'],ossa=typeof uOssature==='function'?uOssature():null;
- uMonte({...uCommun(),nom:'My Place Sarcelles',ville:'Bâtiment A et retail',credit:'© IGN · © contributeurs OpenStreetMap',
+ const seule=()=>ossa&&ossa.get()==='seule';
+ uMonte({...uCommun(),seuls:['seule'],nom:'My Place Sarcelles',ville:'Bâtiment A et retail',credit:'© IGN · © contributeurs OpenStreetMap',
   vues:{ensemble:()=>voir('Ensemble'),quartier:()=>voir('Quartier'),plan:()=>voir('Plan'),lieux:Object.keys(V).filter(k=>!['Ensemble','Quartier','Plan'].includes(k)).map(k=>({nom:k,aller:()=>voir(k)}))},
   projets:pj,
-  modes:{liste:[{id:'complet',nom:'Complet'},{id:'galerie',nom:'Galerie, sans toiture'},{id:'mezz',nom:'Mezzanines'},{id:'bas',nom:'Parking bas'},...(ossa?ossa.modes:[])],get:()=>ossa&&ossa.get()||(niv===1&&haute()?'mezz':NIVS[niv]),set:m=>{if(m==='mezz'){if(ossa)ossa.set(null);pied(false);niveau(1);coupe(CMZ);go(-30,9,20,150,-30,50);return}const i=NIVS.indexOf(m);if(ossa)ossa.set(i<0?m:null);if(i<0)return;const d=niv!==i||haute()&&i===1;pied(false);niveau(i);if(d&&i)go(...NV[i])},pied:NIVS},
+  modes:{liste:[{id:'complet',nom:'Complet'},{id:'galerie',nom:'Galerie, sans toiture'},{id:'mezz',nom:'Mezzanines'},{id:'bas',nom:'Parking bas'},...(ossa?ossa.modes:[])],get:()=>ossa&&ossa.get()||(niv===1&&haute()?'mezz':NIVS[niv]),set:m=>{isoler(null);if(m==='place'||m==='seule'){pied(false);if(niv||cut<CM)niveau(0);ossa.set(m);if(m==='seule')isoler([gOs]);return}if(m==='mezz'){if(ossa)ossa.set(null);pied(false);niveau(1);coupe(CMZ);go(-30,9,20,150,-30,50);return}const i=NIVS.indexOf(m);if(ossa)ossa.set(i<0?m:null);if(i<0)return;const d=niv!==i||haute()&&i===1;pied(false);niveau(i);if(d&&i)go(...NV[i])},pied:NIVS},
   reglages:[{id:'coupe',nom:'Hauteur de coupe du bâtiment A',min:1,max:CM,pas:.1,get:()=>cut,set:v=>{if(walk)pied(false);coupe(v)},texte:v=>v>CM-.05?'Bâtiment entier':v.toFixed(1).replace('.',',')+' m',gauche:'Au-dessus du parking bas'},...(ossa&&ossa.reglages||[])],
   elements:[{id:'toiture',nom:'Toiture du bâtiment A',get:cT.get,set:cT.set},{id:'facades',nom:'Façades du bâtiment A',get:cF.get,set:cF.set},{id:'noms',nom:'Noms',get:()=>noms,set:v=>{noms=v;kick(3)}},{id:'arbres',nom:'Arbres',get:cA.get,set:cA.set},{id:'voitures',nom:'Voitures',get:cV.get,set:cV.set},{id:'voisins',nom:'Bâtiments voisins',get:cB.get,set:cB.set}],
   recherche:{indice:'Enseigne, cellule, activité',liste:()=>cells.filter(c=>c.niv>0&&c.niv<3&&!c.det||(c.pl||c.rt||c.pa)&&c.niv===0).sort((a,b)=>(a.cat==='ramp')-(b.cat==='ramp')||a.nom.localeCompare(b.nom,'fr',{numeric:true})).map(c=>({nom:c.nom,detail:[c.code,nf(c.surf)].filter(Boolean).join(', '),couleur:CAT[c.cat][1],mots:CAT[c.cat][0],aller:()=>choisir(c,true)}))},
@@ -1554,12 +1571,12 @@ const uAngle=71.4;
    {titre:'La galerie',texte:'Sans la toiture, on voit les boutiques et l’ancien hypermarché, avec la cellule H Market et l’ancienne cellule Hyper U.',faire:()=>{niveau(1);pied(false);go(...NV[1])}},
    {titre:'H Market',texte:'Le supermarché en projet : 2 849 m² au rez-de-chaussée haut, dont 1 814 m² de surface de vente, et 442 m² de locaux sociaux en mezzanine.',faire:()=>voir('H Market')},
    {titre:'Le parking bas',texte:'Le niveau bas se rejoint par deux rampes et par les travelators de la galerie.',faire:()=>{niveau(2);pied(false);go(...NV[2])}},
-   ...(ossa?[{titre:'L’ossature',texte:'La structure du retail et du bâtiment A, d’après les dossiers des ouvrages exécutés. Le bouton Construction permet de l’afficher en place ou seule.',faire:()=>{voir('Retail');ossa.set('seule')}}]:[]),
+   ...(ossa?[{titre:'L’ossature',texte:'La structure du retail et du bâtiment A, d’après les dossiers des ouvrages exécutés. Le bouton Construction permet de l’afficher en place ou seule.',faire:()=>{voir('Retail');ossa.set('seule');isoler([gOs])}}]:[]),
    {titre:'Le retail',texte:'À côté du bâtiment A, trois bâtiments de moyennes surfaces avec leur parking.',faire:()=>voir('Retail')},
-   {titre:'Projet : nouveau bardage du retail',texte:'Inox miroir ondulé sur les bâtiments B et CD, bardage acier sur EF, d’après la déclaration préalable du 08/12/2026.',faire:()=>{seul('dp');cadrer(200,1,104,150,-29,11)}},
+   {titre:'Projet : nouveau bardage du retail',texte:'Inox miroir ondulé sur les bâtiments B et CD, bardage acier sur EF, d’après la déclaration préalable du 08/12/2026.',faire:()=>{seul('dp');cad([200,1,104,150,-29,11],[205,3,100,62,-29,20])}},
    {titre:'Projet : pôle loisirs',texte:'Un bâtiment neuf à l’est du cinéma, d’après les plans du permis modificatif de novembre 2026.',faire:()=>{seul('loisirs');cadrer(PLD.c[0]+14,2,PLD.c[1]+22,205,-30,27)}},
    ...(typeof gPas!=='undefined'?[{titre:'Projet : passerelle vers le retail',texte:'Du parvis de l’entrée 1 au haut du talus de Kiabi, par-dessus la voie A. Image de principe, sans étude.',faire:()=>{seul('passerelle');cadrer(...vPas())}}]:[]),
-   {titre:'Idée : habiller le bâtiment A',texte:'Bardage noir et tôle miroir côté RD 316. Image de principe, sans étude.',faire:()=>{seul('bardage');cadrer(-28,9,50,125,-42,9)}}]},
+   {titre:'Idée : habiller le bâtiment A',texte:'Bardage noir et tôle miroir côté RD 316. Image de principe, sans étude.',faire:()=>{seul('bardage');cad([-28,9,50,125,-42,9],[-28,8,50,50,-42,7])}}]},
   ()=>cells.map(c=>({o:c,l:c.l,p:[c.c[0],c.y+c.h+(c.niv>0?1:0),c.c[1]],vis:actif(c)&&(!c.det||Math.hypot(c.c[0]-C.position.x,c.y-C.position.y,c.c[1]-C.position.z)<62)||(c.niv===-1&&niv===0),ok:c.niv<=0?()=>{const q=new T.Vector3(c.c[0],c.y+(c.niv?0:c.h),c.c[1]),l0=q.distanceTo(C.position);RC.set(C.position,q.sub(C.position).normalize());RC.far=l0-3;const v=!RC.intersectObject(ecran,false).length;RC.far=1e6;return v}:null})),260);
 }
 /*UIC-FIN*/
