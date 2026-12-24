@@ -2139,8 +2139,8 @@ const gMz=grp(),CMZ=11.4,capA=[],OBH=[],gHMp=grp(gHaut),gHMd=grp(gHM);gHMp.visib
  f('HR','H Market, réserves','Réserves','hm','385,64','Réception, chambres froides et stockage, avec un quai côté RD 316. Compartiment de 385,64 m² au plan du 22/12/2026.',{sm:1});
  f('HL','H Market, laboratoires et stocks','Laboratoires et stocks','hm','511,82','Laboratoires boucherie et boulangerie, chambres froides et stock. Compartiment de 511,82 m² au plan du 22/12/2026 ; cloisons du croquis du 21/12/2026.',{sm:1,c:[2.6,71.5]});
  f('HS','H Market, accès aux locaux sociaux','Accès aux locaux sociaux','hm','137,86','Escalier et monte-charge vers la mezzanine, infirmerie, sanitaires, bureau et locaux techniques. Compartiment de 137,86 m² au plan du 22/12/2026.',{sm:1,c:[11.2,79.5]});
- f('C','Cellule centrale','Cellule centrale','hyp','4 651,69','Partie de l’ancien hypermarché comprise entre le mur de division proposé pour H Market (en rouge) et le mur réalisé pour Hyper U (en vert), anciens laboratoires et anciennes réserves compris. Un seul compartiment de 4 651,69 m² au plan du 22/12/2026. À pied : carrelage, plafond, éclairage et équipements d’après les photos de mars et avril 2026.',{c:[-14,-4]});
- f('U','Ancienne cellule Hyper U','Ancienne cellule Hyper U','hyp','4 224,87','Surface délimitée par le mur de division réalisé pour Hyper U (en vert), couloirs vers la cour de livraison et l’avenue compris : 4 224,87 m² au plan du 22/12/2026. À pied : carrelage, plafond, éclairage et murs en blocs de béton d’après les photos de mars et avril 2026.',{c:[-14,-62]});
+ f('C','Cellule centrale','Cellule centrale','hyp','4 651,69','Partie de l’ancien hypermarché comprise entre le mur de division proposé pour H Market (en rouge) et le mur de division réalisé (en vert), anciens laboratoires et anciennes réserves compris. Un seul compartiment de 4 651,69 m² au plan du 22/12/2026. À pied : carrelage, plafond, éclairage et équipements d’après les photos de mars et avril 2026.',{c:[-14,-4]});
+ f('U','Cellule','Cellule','hyp','4 224,87','Surface délimitée par le mur de division réalisé (en vert), couloirs vers la cour de livraison et l’avenue compris : 4 224,87 m² au plan du 22/12/2026. À pied : carrelage, plafond, éclairage et murs en blocs de béton d’après les photos de mars et avril 2026.',{c:[-14,-62]});
  f('U678','Réserve et quais','Réserve et quais','res','678,29','Réserve, bureau de réception, quais et monte-charges côté cour de livraison. Compartiment de 678,29 m² au plan du 22/12/2026.');
  f('U624','Réserve côté avenue','Réserve','res','624,21','Réserve à l’angle de la cour de livraison et de l’avenue de la Division Leclerc. Compartiment de 624,21 m² au plan du 22/12/2026.');
  f('U148','Local déchets','Local déchets','res','148,61','Déchets, lavage des chariots et retours. Compartiment de 148,61 m² au plan du 22/12/2026.');
@@ -2882,7 +2882,7 @@ const STATUT={ouverte:'Ouverte',libre:'Libre',fermee:'Fermée',projet:'En projet
 {const A={'Mode':'A|C09|C16|C18, C19|E|B1|B4|B10|C1bis','Chaussures':'C25, C26|B6','Bijoux et accessoires':'C31','Sport':'B|C14, C15','Beauté et santé':'C|C02|C10B|C03, C04, C05|C17|C21|C27|G|EF 7','Maison et équipement':'B3|B8|C1|EF 1','Enfants et jouets':'B2|B11','Restauration':'C06|C07|C11-1|C22|EF 3-4|EF 4|EF 6a','Gourmandises et alimentation':'EF 2','Loisirs et culture':'Extension EF','Services':'C10|C11-2|Bureaux|C29-2|C29-1|EF 6b','Autres commerces':'C10A|B5'},K=new Map();
  for(const a in A)for(const k of A[a].split('|'))K.set(k,a);
  for(const c of cells){const a=c.code&&K.get(c.code);if(a){c.acti=a;c.stat=c.code==='Bureaux'?'commun':'ouverte'}
-  if(c.cat==='vide'||c.nom==='Cellule centrale')c.stat='libre';if(c.nom==='Ancienne cellule Hyper U')c.stat='fermee';if(c.cat==='hm')c.stat='projet';if(/^Cinéma/.test(c.nom)){c.stat='ouverte';c.acti='Loisirs et culture'}if(c.k&&/^McDonald/.test(c.nom)){c.stat='ouverte';c.acti='Restauration';c.surf=c.surf||'503'}
+  if(c.cat==='vide'||c.nom==='Cellule centrale')c.stat='libre';if(c.cat==='hyp'&&c.nom==='Cellule')c.stat='fermee';if(c.cat==='hm')c.stat='projet';if(/^Cinéma/.test(c.nom)){c.stat='ouverte';c.acti='Loisirs et culture'}if(c.k&&/^McDonald/.test(c.nom)){c.stat='ouverte';c.acti='Restauration';c.surf=c.surf||'503'}
   if(c.k&&/^Station/.test(c.nom))c.acti='Station-service';if(c.k&&/^Lidl/.test(c.nom))c.acti='Supermarché, voisin du centre';
   if(c.code==='C13')c.surf=''; // surface non confirmée (relevé du 23/12/2026) : non affichée
   if(c.code==='C1bis')c.ouv='Automne 2026';if(c.code==='C1')c.reno='Été 2026';
@@ -2917,7 +2917,7 @@ const SOURCES=[
  'Prototype de rénovation (plafond en plaques de plâtre à trois files de spots, parquet en chevrons de 3,00 x 4,75 m) : mêmes photos.',
  'Hall des trottoirs roulants : emprise et appuis du plan du rez-de-chaussée bas (GAM BATA001) et de la coupe de la file 12 (GAM BATA031) ; ascenseurs à la place de leurs portes sur le même plan.']],
 ['Ancien hypermarché et H Market',[
- 'Rez-de-chaussée haut : plan du projet de division d’Adkey, version 1.00 au 1/200, daté du 21/12/2026 et reçu le 22/12/2026. On y lit les murs existants, le mur réalisé pour Hyper U (en vert), les murs et cloisons proposés pour H Market (en rouge) et les surfaces par compartiment coupe-feu.',
+ 'Rez-de-chaussée haut : plan du projet de division d’Adkey, version 1.00 au 1/200, daté du 21/12/2026 et reçu le 22/12/2026. On y lit les murs existants, le mur de division réalisé (en vert), les murs et cloisons proposés pour H Market (en rouge) et les surfaces par compartiment coupe-feu.',
  'Ce plan est calé sur 160 poteaux du DOE (écart moyen de 10 cm).',
  'H Market : surfaces du même plan ; aménagement, laboratoires et cloisons du croquis de division d’Adkey du 21/12/2026 (avant-projet sommaire, 1/100).',
  'Aspect à pied (carrelage, mur en blocs de béton, plafond, gaines, éclairage, bandeau rouge, arceaux) : photos du site des 11/03, 17/03 et 10/04/2026. Poutres de la toiture : plans d’exécution IB 09459.',
@@ -3269,7 +3269,7 @@ const uAngle=71.4;
  // une cellule du retail se touche aussi dans ces affichages
  {const t0=touche;touche=e=>{if(!com)return t0(e);v2.set(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2);RC.setFromCamera(v2,C);const h=RC.intersectObjects(lots.map(c=>c.k),false)[0];return h?h.object.userData:null}}
  const n1=libres.filter(c=>c.niv===1&&c.cat==='vide'),nb=libres.filter(c=>c.niv===2),nc=libres.filter(c=>c.cat!=='vide');
- const legLib=[[libres.length+' cellules libres',TEINTES.libre],...(hyU?[['Fermée : ancienne cellule Hyper U, '+fr(som([hyU])),TEINTES.fermee]]:[]),...(hM?[['En projet : H Market, '+fr(som([hM])),TEINTES.projet]]:[]),['Autres cellules',TEINTES.autre]].map(([t,c])=>[typo(t),c]);
+ const legLib=[[libres.length+' cellules libres',TEINTES.libre],...(hyU?[['Cellule fermée, '+fr(som([hyU])),TEINTES.fermee]]:[]),...(hM?[['En projet : H Market, '+fr(som([hM])),TEINTES.projet]]:[]),['Autres cellules',TEINTES.autre]].map(([t,c])=>[typo(t),c]);
  const legAct=[...FAM.map(f=>[f[0]+' ('+lots.filter(c=>famille(c)===f).length+')',f[1]]),['Libre, fermée, en projet, réserve ou enseigne à confirmer',TEINTES.autre]];
 
  // ---------- projets
