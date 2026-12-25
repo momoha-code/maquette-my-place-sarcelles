@@ -881,7 +881,9 @@ const nuit=nt=>{for(const m of NUITM)m.emissiveIntensity=nt*.85;mLamp.color.copy
   V.forEach((p,i)=>{const j=(i+1)%V.length,q=V[j],n=Math.max(1,Math.round(Math.hypot(q[0]-p[0],q[1]-p[1])/2.8));for(let k=0;k<n;k++){const P=[k/n,(k+1)/n].map(t=>{const x=lerp(p[0],q[0],t),z=lerp(p[1],q[1],t),y=gN(x,z);return[[x,y-.05,z],[x,y+.175,z],[x+lerp(N[i][0],N[j][0],t),y+.175,z+lerp(N[i][1],N[j][1],t)]]});
    const[uj,dj]=uE1(P[0][0][0],P[0][0][2]),o=uj>3.4&&uj<10.5&&dj>4.9?IJ:IS;for(const c of[0,1])o.push(...P[0][c],...P[1][c],...P[1][c+1],...P[0][c],...P[1][c+1],...P[0][c+1])}})}
  const mkG=(a,m,uv)=>{if(!a.length)return;const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(a,3));if(uv){const u=[];for(let i=0;i<a.length;i+=3)u.push(a[i],a[i+2]);g.setAttribute('uv',new T.Float32BufferAttribute(u,2))}g.computeVertexNormals();const e=new T.Mesh(g,m);e.receiveShadow=true;e.castShadow=m===mK;S.add(e);return e};
- mkG(pnt,mP);mkG(IT,mIl,1);mkG(IS,mK);mkG(IJ,ABD.mJ,1);// bordure jaune de l'entrée 1 (photo du 10/04/2026)
+ mkG(pnt,mP);mkG(IT,mIl,1);mkG(IS,mK);
+ ABD.mJ.onBeforeCompile=s=>{s.uniforms.uPas=uPas;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 vE;').replace('#include <begin_vertex>','#include <begin_vertex>\nvE=position.xz;');s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 vE;uniform float uPas;').replace('#include <map_fragment>','if(uPas>.5&&vE.x>111.3&&vE.x<114.8&&vE.y>68.&&vE.y<75.)discard;\n#include <map_fragment>')};
+ mkG(IJ,ABD.mJ,1);// bordure jaune de l'entrée 1 (photo du 10/04/2026)
 
  const PASG=[[-58.98,20.97,-63.9,25.95],[-56.84,23.08,-61.75,28.06],[-6.8,72.45,-11.7,77.4],[-65.74,14.3,-70.65,19.3]],EFB=[[418,135],[386,221]],devant=([x,z])=>PASG.some(([a,c,b,d])=>{const l=Math.hypot(b-a,d-c),t=((x-a)*(b-a)+(z-c)*(d-c))/l;return t>-.5&&t<l&&Math.abs((x-a)*(d-c)-(z-c)*(b-a))/l<2.2})||(()=>{const[[a,c],[b,d]]=EFB,l=Math.hypot(b-a,d-c),t=((x-a)*(b-a)+(z-c)*(d-c))/l;return t>-2&&t<l+2&&Math.abs((x-a)*(d-c)-(z-c)*(b-a))/l<3.4})();
  {const BU=[],bg={};// pied des façades du bâtiment A : pas d'arbustes là où les photos du 10/04/2026 montrent du gazon, une allée, des graminées ou une haie (voir plus bas)
@@ -1369,9 +1371,9 @@ const adou=(t,per,plat)=>{const c0=t.image;let w=c0.width,h=c0.height;const d=c0
  t.mipmaps=N.map(([w,h,a],n)=>{if(!n)return c0;const u=cl((per/2**n-1.4)/4.1,0,1),z=u*u*(3-2*u),c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d'),m=g.createImageData(w,h);
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=(y*w+x)*3,j=(Math.min(fh-1,y*fh/h|0)*fw+Math.min(fw-1,x*fw/w|0))*3,o=(y*w+x)*4;for(let k=0;k<3;k++){const v=n<kf||plat?fa[j+k]+(a[i+k]-fa[j+k])*z:a[i+k];m.data[o+k]=255*(s?Math.pow(v,1/2.2):v)+.5}m.data[o+3]=255}g.putImageData(m,0,0);return c});
  t.generateMipmaps=false;t.needsUpdate=true;return t};
-const gPas=grp();gPas.visible=false;
-{const s0=seed,Q=new Geo,yd=HB,PI=Math.PI,sm=t=>{t=cl(t,0,1);return t*t*(3-2*t)},XD=113,ZD=62.6;
- Object.assign(M,{pbois:std({map:adou(tex(128,64,(g,w,h)=>{for(let i=0;i<16;i++){g.fillStyle='hsl('+(24+rnd()*5|0)+','+(36+rnd()*8|0)+'%,'+(41+rnd()*9|0)+'%)';g.fillRect(i*8,0,7,h);g.fillStyle='#4a3322';g.fillRect(i*8+7,0,1,h)}},1/1.2,1),8),roughness:.55,metalness:.12,side:D}),
+const gPas=grp(),gPas2=grp();gPas.visible=gPas2.visible=false;
+const dessPas=(gPas,fer)=>{const s0=seed,Q=new Geo,yd=HB,PI=Math.PI,sm=t=>{t=cl(t,0,1);return t*t*(3-2*t)},XD=113,ZD=62.6;
+ if(!fer)Object.assign(M,{pfer:std({color:0x515a61,roughness:.5,metalness:.4,side:D}),pbois:std({map:adou(tex(128,64,(g,w,h)=>{for(let i=0;i<16;i++){g.fillStyle='hsl('+(24+rnd()*5|0)+','+(36+rnd()*8|0)+'%,'+(41+rnd()*9|0)+'%)';g.fillRect(i*8,0,7,h);g.fillStyle='#4a3322';g.fillRect(i*8+7,0,1,h)}},1/1.2,1),8),roughness:.55,metalness:.12,side:D}),
   pdeck:std({map:tex(128,128,(g,w,h)=>{for(let i=0;i<8;i++){g.fillStyle='hsl(26,'+(24+rnd()*8|0)+'%,'+(40+rnd()*9|0)+'%)';g.fillRect(0,i*16,w,15);g.fillStyle='#4f3f31';g.fillRect(0,i*16+15,w,1)}},1/1.1,1/1.1),roughness:.8,side:D}),
   pacier:std({color:0x7d5a3f,roughness:.42,metalness:.5,side:D}),plame:std({color:0xffffff,roughness:.55,metalness:.12}),pled:new T.MeshBasicMaterial({color:0xffd9a4,side:D})});
  const N=[[...F4.at(-.45,5.5),F4.n[0],F4.n[1]],[96,56.3,.998,.06],[107.2,57.3,.951,.309],[XD,ZD,0,1]],AX=[],CS=[0];
@@ -1385,14 +1387,30 @@ const gPas=grp();gPas.visible=false;
   nap=(m,L)=>{const n=L[0].length,p=[],u=[],I=[];let a=0;L.forEach((r,i)=>{if(i){const q=L[i-1],c=n>>1;a+=Math.hypot(r[c][0]-q[c][0],r[c][1]-q[c][1],r[c][2]-q[c][2])}let b=0;r.forEach((v,j)=>{if(j)b+=Math.hypot(v[0]-r[j-1][0],v[1]-r[j-1][1],v[2]-r[j-1][2]);p.push(...v);u.push(b,a)});if(i)for(let j=0;j<n-1;j++){const k=i*n+j;I.push(k-n,k,k-n+1,k-n+1,k,k+1)}});
    const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('uv',new T.Float32BufferAttribute(u,2));g.setIndex(I);g.computeVertexNormals();const e=new T.Mesh(g,M[m]);e.castShadow=m!=='pled';e.receiveShadow=true;gPas.add(e)},
   rub=(m,f,a,b,d)=>{const L=[],n=Math.max(1,Math.round((b-a)/d));for(let i=0;i<=n;i++)L.push(f(a+(b-a)*i/n));nap(m,L)};
+ const k2=s=>sm((s-S1)/1.6),ht0=s=>lerp(-.05,.1,k2(s)),wf=s=>lerp(1.41,1.27,kd(s)),ef=s=>.8*lerp(1,1/Math.cos(Math.PI/6),k2(s));
+ const barre=(m,a,b,e)=>{const u=new T.Vector3(b[0]-a[0],b[1]-a[1],b[2]-a[2]).normalize(),v=new T.Vector3(-u.z,0,u.x).normalize(),w=u.clone().cross(v),c=[[1,1],[-1,1],[-1,-1],[1,-1]].map(([p,q])=>[0,1,2].map(i=>(v.getComponent(i)*p+w.getComponent(i)*q)*e/2)),pl=(p,q)=>[p[0]+q[0],p[1]+q[1],p[2]+q[2]];for(let i=0;i<4;i++){const j=(i+1)%4;Q.quad(m,pl(a,c[i]),pl(b,c[i]),pl(b,c[j]),pl(a,c[j]))}},
+  pave=(m,sa,sb,oa,ob,ya,yb)=>{const c=[[sa,oa],[sb,oa],[sb,ob],[sa,ob]],b=c.map(([s,o])=>p3(s,o,yl(s)+ya)),h=c.map(([s,o])=>p3(s,o,yl(s)+yb));for(let i=0;i<4;i++){const j=(i+1)%4;Q.quad(m,b[i],b[j],h[j],h[i])}Q.flat(m,...h);Q.flat(m,...b)};
+ const fers=()=>{const E=SF+1.6,H=s=>yl(s)+ht0(s),B=s=>H(s)-ef(s),y=(s,v)=>v<.5?H(s)-v:B(s)+(1-v);
+  for(const o of[-1,1]){
+   const F=[[[-.15,0],[.15,0]],[[.15,0],[.15,.035]],[[-.15,0],[-.15,.035]],[[-.15,.035],[-.01,.035]],[[.01,.035],[.15,.035]],[[-.01,.035],[-.01,.965]],[[.01,.035],[.01,.965]],[[-.15,.965],[-.01,.965]],[[.01,.965],[.15,.965]],[[.15,.965],[.15,1]],[[-.15,.965],[-.15,1]],[[-.15,1],[.15,1]]];
+   for(const[a,b]of F)rub('pfer',s=>[p3(s,o*wf(s)+a[0],y(s,a[1])),p3(s,o*wf(s)+b[0],y(s,b[1]))],0,E,.4);
+   pave('pfer',0,.02,o*1.41-.15,o*1.41+.15,-.85,-.05);
+   rub('pled',s=>{const q=o*(wf(s)+.014);return[p3(s,q,H(s)-.1),p3(s,q,H(s)-.055)]},.03,SF+.4,.45);
+   rub('pacier',s=>[p3(s,o*1.5,yl(s)-.05),p3(s,o*1.5,yl(s)+.03),p3(s,o*1.47,yl(s)+.03)],0,S1,.5)}
+  const n=Math.round((S1-.9)/1.65),pas=(S1-.9)/n,sf=i=>.25+i*pas;
+  for(let s=.25;s<SF-1.2;s+=pas)for(const o of[-1,1])for(const c of[-1,1]){const a=o*wf(s)+c*.012,b=o*wf(s)+c*.142,q=[[s-.009,a],[s-.009,b],[s+.009,b],[s+.009,a]],f=v=>q.map(([t,e])=>p3(t,e,y(t,v))),h=f(.035),d=f(.965);for(let i=0;i<4;i++){const j=(i+1)%4;Q.quad('pfer',d[i],d[j],h[j],h[i])}}
+  for(let i=0;i<=n;i++){const s=sf(i);pave('pfer',s-.075,s+.075,-1.4,1.4,-.1,-.085);pave('pfer',s-.075,s+.075,-1.4,1.4,-.39,-.375);pave('pfer',s-.006,s+.006,-1.4,1.4,-.375,-.1);
+   if(i)for(const c of[-1,1]){const a=sf(i-1)+.02,b=s-.02,v=c>0?-.72:-.64;barre('pfer',p3(a,-c*1.38,yl(a)+v),p3(b,c*1.38,yl(b)+v),.07)}}
+  rub('pbois',s=>[-1.4,-.7,0,.7,1.4].map(o=>p3(s,o,yl(s)-.075)),0,S1,.5);
+  const sd=S1-.42;rub('pbois',s=>[-1,-.5,0,.5,1].map(o=>p3(s,o*wf(s),B(s)+.05)),sd,E,.45);Q.quad('pbois',p3(sd,-1.4,B(sd)+.05),p3(sd,1.4,B(sd)+.05),p3(sd,1.4,yl(sd)-.075),p3(sd,-1.4,yl(sd)-.075))};
  const sec=s=>{const k=kd(s),w=lerp(1.56,1.42,k),e=lerp(1,1.38,k),h=lerp(.03,.13,k),y=yl(s);return[[-w,h],[-w-.05,-.1],[-w+.05,-.28*e],[-.72*w,-.49*e],[-.37*w,-.64*e],[0,-.7*e],[.37*w,-.64*e],[.72*w,-.49*e],[w-.05,-.28*e],[w+.05,-.1],[w,h]].map(([o,v])=>p3(s,o,y+v))};
- rub('pbois',sec,0,SF+1.6,.45);{const c=sec(0);for(let j=1;j<c.length-1;j++)Q.tri('pbois',c[0],c[j],c[j+1],[[0,0],[1,0],[1,1]])}
+ if(fer)fers();else rub('pbois',sec,0,SF+1.6,.45);if(!fer){const c=sec(0);for(let j=1;j<c.length-1;j++)Q.tri('pbois',c[0],c[j],c[j+1],[[0,0],[1,0],[1,1]])}
  rub('pdeck',s=>[-1.48,-.74,0,.74,1.48].map(o=>p3(s,o,yt(s))),0,S1,.5);
- const of=(s,o)=>o*lerp(1.47,1.33,kd(s)),bf=s=>yl(s)+lerp(-.03,.1,kd(s)),ht=(s,o)=>lerp(1.2+.2*Math.sin(s*.6+o*.8)+.07*Math.sin(s*1.5+o*1.9),1.12+.05*Math.sin(s*.9+o),kd(s))*(1-.22*sm((s-SF+.6)/1.8)),hl=(s,o)=>lerp(.64+.25*Math.sin(s*.52+o*1.2+.6),ht(s,o)-.06,sm((s-S1+4)/4)),SE=SF+1.25,LM=[];
+ const of=(s,o)=>o*lerp(1.47,1.33,kd(s)),bf=s=>yl(s)+(fer?ht0(s):lerp(-.03,.1,kd(s))),ht=(s,o)=>lerp(1.2+.2*Math.sin(s*.6+o*.8)+.07*Math.sin(s*1.5+o*1.9),1.12+.05*Math.sin(s*.9+o),kd(s))*(1-.22*sm((s-SF+.6)/1.8)),hl=(s,o)=>lerp(.64+.25*Math.sin(s*.52+o*1.2+.6),ht(s,o)-.06,sm((s-S1+4)/4)),SE=SF+1.25,LM=[];
  for(const o of[-1,1]){for(let s=.06;s<SE;){const p=axe(s),q=at(s,of(s,o)),a=at(s+.02,of(s+.02,o));LM.push([q[0],q[1],bf(s),ht(s,o),Math.atan2(-p[3],p[2])]);s+=.115*.02/Math.max(.008,Math.hypot(a[0]-q[0],a[1]-q[1]))}
   rub('pacier',s=>{const y=bf(s)+ht(s,o),q=of(s,o);return[p3(s,q-.05,y-.03),p3(s,q-.05,y+.015),p3(s,q+.05,y+.015),p3(s,q+.05,y-.03)]},0,SE,.3);
   for(const e of[-1,1])rub('pled',s=>{const y=bf(s)+hl(s,o),q=of(s,o)+e*.056;return[p3(s,q,y-.022),p3(s,q,y+.022)]},0,SE,.3);
-  rub('pled',s=>{const q=o*(lerp(1.56,1.42,kd(s))+.062),y=yl(s);return[p3(s,q,y-.16),p3(s,q,y-.11)]},0,SF+.4,.45)}
+  if(!fer)rub('pled',s=>{const q=o*(lerp(1.56,1.42,kd(s))+.062),y=yl(s);return[p3(s,q,y-.16),p3(s,q,y-.11)]},0,SF+.4,.45)}
  inst(new T.BoxGeometry(.03,1,.075).translate(0,.5,0),M.plame,LM,l=>{O3.position.set(l[0],l[2],l[1]);O3.scale.set(1,l[3],1);O3.rotation.y=l[4];return new T.Color().setHSL(.064+.008*Math.sin(l[0]*3.1+l[1]*2.3),.47,.3+.045*Math.sin(l[0]*7.7+l[1]*5.1))},gPas);
  {const E=(t,o,y)=>[XD-o,y,ZD+t],n=Math.round((yd-yR)/.21),r=(yd-yR)/n,g=TL/n,hm=.98,RB=.42;
   for(let i=0;i<n;i++){const y=yd-(i+1)*r,t=i*g;Q.quad('noir',E(t,-.5,y),E(t,.5,y),E(t,.5,y+r),E(t,-.5,y+r));if(i<n-1)Q.flat('tap',E(t,-.5,y),E(t+g,-.5,y),E(t+g,.5,y),E(t,.5,y))}
@@ -1403,15 +1421,16 @@ const gPas=grp();gPas.visible=false;
    const cp=new T.CurvePath(),V=cv.map(q=>new T.Vector3(...E(q[0],o*.68,q[1])));for(let i=1;i<V.length;i++)cp.add(new T.LineCurve3(V[i-1],V[i]));const e=new T.Mesh(new T.TubeGeometry(cp,150,.034,6),M.noir);e.castShadow=true;gPas.add(e);
    const K=cv.concat([[-.9,yd+.13],[0,yd+.13],[TL,yR+.13],[TL+.9,yR+.13]]).map(q=>new T.Vector2(q[0],q[1]));for(const w of T.ShapeUtils.triangulateShape(K,[]))Q.tri('gc',...w.map(i=>E(K[i].x,o*.68,K[i].y)),[[0,0],[1,0],[1,1]])}}
  {let sp=0;while(axe(sp)[0]<108.8)sp+=.02;const c=axe(sp),g0=hAt(c[0],c[1])-.25,vb=o=>{const q=Math.abs(o)/1.56;return q<.37?lerp(-.7,-.64,q/.37):lerp(-.64,-.49,(q-.37)/.35)},L=[[new T.CylinderGeometry(.21,.3,3.2,12).translate(c[0],g0+1.6,c[1]),'#7c5638']];
-  for(let k=0;k<14;k++){const a=(k+.5)/14*2*PI,ca=Math.cos(a),sa=Math.sin(a),dx=c[2]*ca-c[3]*sa,dz=c[3]*ca+c[2]*sa,o=sa*1.1,q=at(sp+ca*4.3,o),ye=yl(sp+ca*4.3)+vb(o)+.05,w=(d,y)=>new T.Vector3(c[0]+dx*d,y,c[1]+dz*d),m=(t,y)=>new T.Vector3(lerp(c[0]+dx*.3,q[0],t),y,lerp(c[1]+dz*.3,q[1],t));
+  for(let k=0;k<14;k++){const a=(k+.5)/14*2*PI,ca=Math.cos(a),sa=Math.sin(a),dx=c[2]*ca-c[3]*sa,dz=c[3]*ca+c[2]*sa,o=fer?Math.sign(sa)*1.41:sa*1.1,q=at(sp+ca*4.3,o),ye=yl(sp+ca*4.3)+(fer?-.84:vb(o)+.05),w=(d,y)=>new T.Vector3(c[0]+dx*d,y,c[1]+dz*d),m=(t,y)=>new T.Vector3(lerp(c[0]+dx*.3,q[0],t),y,lerp(c[1]+dz*.3,q[1],t));
    L.push([new T.TubeGeometry(new T.CatmullRomCurve3([w(.34,g0),w(.25,g0+1.3),w(.25,g0+2.5),m(.12,lerp(g0+2.5,ye,.42)),m(.42,lerp(g0+2.5,ye,.8)),new T.Vector3(q[0],ye,q[1])]),22,.075,6),k%2?'#9a6d47':'#8d6240'])}
   const e=new T.Mesh(mrg(L),vm);e.castShadow=e.receiveShadow=true;gPas.add(e);
   halos([3,9.5,16,22.5,sp-1.5,sp+1.5].map(s=>[...at(s,0),5.5]).concat([[XD-.2,ZD+TL+1.6,4.5]]),l=>{O3.position.set(l[0],hAt(l[0],l[1])+.25,l[1]);O3.scale.set(l[2],1,l[2])},gPas)}
  gens([[3.5,-.5],[13.6,.5],[17.4,-.4],[18.2,.1]].map(([s,o])=>p3(s,o,yt(s))).concat([[XD,yd-Math.ceil(4.2/TL*Math.round((yd-yR)/.21))*(yd-yR)/Math.round((yd-yR)/.21),ZD+4.1]]),gPas);
  Q.done(gPas);
  const P=[];for(let s=0;s<S1;s+=2)P.push(at(s,-1.5));P.push(at(S1,-1.5),at(S1,1.5));for(let s=Math.floor(S1/2)*2;s>=0;s-=2)P.push(at(s,1.5));
- ajout({pa:1,code:'Projet',nom:'Passerelle vers le retail',lab:'Passerelle (projet)',cat:'pl',surf:'',P,c:at(15.5,0),y:yd-.7,h:2.2,niv:9,cls:'k',nv:'Tablier à 77,87 NGF, au niveau du parvis',note:'Projet de passerelle entre le parvis de l’entrée 1 de la galerie et le haut du talus du retail, par-dessus la voie A : environ '+Math.round(S1)+' m de tablier ouvert, puis un escalator qui descend le long du trottoir, à quelques pas de l’escalier existant du parking de Kiabi. Forme reprise de l’image de principe du 10/09/2026 (garde-corps en lames de bois à tête ondulée, poteau en arbre) ; emplacement du plan annoté du 14/12/2026. Structure de 0,70 m de haut. Tracé, appuis, portées et teintes de principe, sans étude.'});
- seed=s0}
+ ajout({pa:fer?2:1,code:'Projet',nom:fer?'Passerelle Réaliste':'Passerelle Projet Cécile',lab:fer?'Passerelle Réaliste':'Passerelle Projet Cécile',cat:'pl',surf:'',P,c:at(15.5,0),y:fer?yd-.85:yd-.7,h:fer?2.35:2.2,niv:9,cls:'k',nv:'Tablier à 77,87 NGF, au niveau du parvis',note:'Projet de passerelle entre le parvis de l’entrée 1 de la galerie et le haut du talus du retail, par-dessus la voie A : environ '+Math.round(S1)+' m de tablier ouvert, puis un escalator qui descend le long du trottoir, à quelques pas de l’escalier existant du parking de Kiabi. Forme reprise de l’image de principe du 10/09/2026 (garde-corps en lames de bois à tête ondulée, poteau en arbre) ; emplacement du plan annoté du 14/12/2026. '+(fer?'En partie basse, deux fers apparents de 0,80 m de haut, aux dimensions d’un profilé HEB 800, reliés par des entretoises et un contreventement.':'Structure de 0,70 m de haut.')+' Tracé, appuis, portées et teintes de principe, sans étude.'});
+ seed=s0};
+dessPas(gPas,0);dessPas(gPas2,1);
 
 const gGal=grp(gHaut),gPlf=grp(gTop),gPl0=grp(gPlf),gGr0=grp(gPlf),gRo1=grp(gPlf),gRo2=grp(gPlf),gPq=grp(gGal),gPq0=grp(gGal),OBG=[],MG=[];gPq.visible=gRo1.visible=gRo2.visible=false;
 {const s0=seed;seed=40417;
@@ -2948,15 +2967,16 @@ function loisirs(v){v=!!v;if(v)PL.fait();PL.terrasse(v);gPL.visible=v;gPLx.visib
 const bL=outil('Pôle loisirs',()=>{const v=!gPL.visible;loisirs(v);if(v){pied(false);niveau(0);go(PLD.c[0]+14,2,PLD.c[1]+22,205,-30,27)}},false);
 function projetRetail(v){v=!!v;gBP.visible=v;gBE.visible=!v;bD.setAttribute('aria-pressed',v);R.shadowMap.needsUpdate=true;majEtat();kick(3)}
 const bD=outil('Bardage du retail',()=>{const v=!gBP.visible;projetRetail(v);if(v){pied(false);niveau(0);go(200,1,104,150,-29,11)}},false);
-function passerelle(v){v=!!v;gPas.visible=v;gPasX.visible=gPasS.visible=!v;uPas.value=v?1:0;bPa.setAttribute('aria-pressed',v);for(const c of cells)if(c.pa)c.niv=v?0:9;if(sel&&sel.niv===9)choisir(null);R.shadowMap.needsUpdate=true;majEtat();relist();kick(3)}
-const bPa=outil('Passerelle vers le retail',()=>{const v=!gPas.visible;passerelle(v);if(v){pied(false);niveau(0);go(100,3.4,60,40,22,7)}},false,1);
+let pasG=0;
+function passerelle(v){v=+v||0;pasG=v;gPas.visible=v===1;gPas2.visible=v===2;gPasX.visible=gPasS.visible=!v;uPas.value=v?1:0;bPa.setAttribute('aria-pressed',v===1);bPb.setAttribute('aria-pressed',v===2);for(const c of cells)if(c.pa)c.niv=c.pa===v?0:9;if(sel&&sel.niv===9)choisir(null);R.shadowMap.needsUpdate=true;majEtat();relist();kick(3)}
+const [bPa,bPb]=[['Passerelle Projet Cécile',1],['Passerelle Réaliste',2]].map(([t,n])=>outil(t,()=>{const v=pasG!==n;passerelle(v?n:0);if(v){pied(false);niveau(0);go(100,3.4,60,40,22,7)}},false,1));
 const dansGal=(x,z,a,p)=>{pied(false);niveau(1);pied(true);Object.assign(walk,{x,z,a,p:p||0,y:undefined});kick(3)};
 function parquetMail(v){v=!!v;gPq.visible=v;gPq0.visible=!v;bQ.setAttribute('aria-pressed',v);majEtat();kick(3)}
 let plafG=0;function plafondGal(m){plafG=+m||0;gPl0.visible=plafG!==1;gGr0.visible=!plafG;gRo1.visible=plafG===1;gRo2.visible=plafG===2;majEtat();kick(3)}
 const bQ=outil('Parquet dans l’allée',()=>{const v=!gPq.visible;parquetMail(v);if(v)dansGal(24.45,-57.6,Math.PI,-.1)},false,1);
 const bO=outil('Ossature',()=>{ossature((ossMode+1)%3);if(ossMode===1){pied(false);niveau(0);go(228,2,118,235,-28,30)}},false);
 osApres=()=>{bO.setAttribute('aria-pressed',ossMode>0);bO.textContent=['Ossature','Ossature : en place','Ossature : seule'][ossMode];majEtat();vue()};
-const ETAT=[[()=>gPr.visible&&!vitR,'h','Projet bardage : image de principe du 21/12/2026, sans étude'],[()=>gPr.visible&&vitR,'h','Projet bardage avec vitrine devant la rampe d’entrée, côté avenue de la Division Leclerc : hypothèse, sans étude'],[()=>angR,'h','Vitrine Onair, avenue de la Division Leclerc : hypothèse, sans étude'],[()=>villeG,'h','Entrée côté ville, avenue de la Division Leclerc, et couloir rattaché au mail : hypothèse, sans étude'],[()=>gBP.visible,'','Bardage du retail : projet de la déclaration préalable du 08/12/2026 (Atelier AZ), inox miroir ondulé sur B et CD, Onwood Baro 710 sur EF'],[()=>ossMode>0,'','Ossature : gros œuvre et charpente d’après les DOE (charpente béton IB, charpente métallique AUER, plancher BABBI)'],[()=>gPL.visible,'','Pôle loisirs : projet, plans de novembre et décembre 2026'],[()=>gPas.visible,'h','Passerelle vers le retail : image de principe du 10/09/2026, tracé indicatif, sans étude'],[()=>gPq.visible,'h','Parquet dans toute l’allée principale de la galerie : image de principe du 21/12/2026, sans étude'],[()=>plafG===1,'h','Plafond de la galerie, ronds partout : image de principe du 24/12/2026, sans étude'],[()=>plafG===2,'h','Plafond de la galerie, ronds à la place de la grille : image de principe du 24/12/2026, sans étude']];
+const ETAT=[[()=>gPr.visible&&!vitR,'h','Projet bardage : image de principe du 21/12/2026, sans étude'],[()=>gPr.visible&&vitR,'h','Projet bardage avec vitrine devant la rampe d’entrée, côté avenue de la Division Leclerc : hypothèse, sans étude'],[()=>angR,'h','Vitrine Onair, avenue de la Division Leclerc : hypothèse, sans étude'],[()=>villeG,'h','Entrée côté ville, avenue de la Division Leclerc, et couloir rattaché au mail : hypothèse, sans étude'],[()=>gBP.visible,'','Bardage du retail : projet de la déclaration préalable du 08/12/2026 (Atelier AZ), inox miroir ondulé sur B et CD, Onwood Baro 710 sur EF'],[()=>ossMode>0,'','Ossature : gros œuvre et charpente d’après les DOE (charpente béton IB, charpente métallique AUER, plancher BABBI)'],[()=>gPL.visible,'','Pôle loisirs : projet, plans de novembre et décembre 2026'],[()=>gPas.visible,'h','Passerelle Projet Cécile : image de principe du 10/09/2026, tracé indicatif, sans étude'],[()=>gPas2.visible,'h','Passerelle Réaliste : fers de 0,80 m de haut en partie basse, hypothèse sans étude'],[()=>gPq.visible,'h','Parquet dans toute l’allée principale de la galerie : image de principe du 21/12/2026, sans étude'],[()=>plafG===1,'h','Plafond de la galerie, ronds partout : image de principe du 24/12/2026, sans étude'],[()=>plafG===2,'h','Plafond de la galerie, ronds à la place de la grille : image de principe du 24/12/2026, sans étude']];
 function majEtat(){zt=-1e9;const A=ETAT.filter(q=>q[0]());$('#etat').replaceChildren(...A.map(q=>{const li=document.createElement('li');li.className=q[1];li.textContent=q[2];return li}));bp.textContent=A.length?`Projets (${A.length})`:'Projets'}
 {const l=document.createElement('label');l.innerHTML='Heure <input id="h" type="range" min="6" max="23.5" step="0.25" value="13" aria-label="Heure du jour, le 21 juin"><output id="ho" for="h"></output>';rg2.append(l)}
 let noms=true,sel=null,raf=0;$('#h').oninput=e=>{const v=+e.target.value;cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>soleil(v))};
@@ -2989,7 +3009,7 @@ const STATUT={ouverte:'Ouverte',libre:'Libre',fermee:'Fermée',projet:'En projet
   if(c.code==='C13')c.surf=''; // surface non confirmée (relevé du 23/12/2026) : non affichée
   if(c.code==='C1bis')c.ouv='Automne 2026';if(c.code==='C1')c.reno='Été 2026';
   if(/^Travelators/.test(c.nom)){c.nom='Trottoirs roulants et ascenseurs';c.l.textContent=c.nom}
-  if(c.pa)etqProjet(c,'Passerelle · image de principe')}}
+  if(c.pa)etqProjet(c,c.pa===1?'Passerelle Projet Cécile · image de principe':'Passerelle Réaliste · hypothèse')}}
 const hl=new T.LineSegments(new T.BufferGeometry(),new T.LineBasicMaterial({color:0xffffff,depthTest:false,transparent:true}));hl.renderOrder=9;hl.visible=false;S.add(hl);
 const hv=new T.Mesh(new T.BufferGeometry(),new T.MeshBasicMaterial({color:0x5cc4b8,transparent:true,opacity:.3,depthWrite:false,polygonOffset:true,polygonOffsetFactor:0,polygonOffsetUnits:-4}));hv.visible=false;S.add(hv);
 const nf=v=>!v?'':/^\d{4,}$/.test(v)?(+v).toLocaleString('fr-FR').replace(/\s/g,' ')+' m²':String(v).includes(' + ')?String(v).replace(' + ',' m² + ').replace(' de mezzanine',' m² de mezzanine'):v+' m²';
@@ -3055,8 +3075,9 @@ const SOURCES=[
  'Matières de ce bardage : inox miroir ondulé sur B et sur le bas des panneaux de CD (2,60 m), acier Onwood Baro 710 posé à l’horizontale sur EF (Electro Dépôt, O’Discount).',
  'Pôle loisirs : plans d’ARVAL (plan de niveau du 26/11/2026, façade sud-est du 12/11/2026, notice du 04/12/2026), calés sur les bâtiments voisins de la BD TOPO.',
  'Abords du pôle loisirs : voirie, stationnement, lignes, flèches, arbres et haies du plan de niveau ; plateforme à 71,98 NGF creusée dans le relief.',
- 'Passerelle : image de principe du 10/09/2026 (tablier ouvert et courbe, garde-corps en lames de bois à tête ondulée, filets lumineux, poteau en arbre, escalator) ; emplacement du plan annoté du 14/12/2026, entre le parvis de l’entrée 1 et le haut du talus de Kiabi.',
- 'Tablier de la passerelle à 77,87 NGF, sur une structure de 0,70 m de haut. Tracé, appuis, portées et teintes de principe, sans étude.',
+ 'Passerelle Projet Cécile : image de principe du 10/09/2026 (tablier ouvert et courbe, garde-corps en lames de bois à tête ondulée, filets lumineux, poteau en arbre, escalator) ; emplacement du plan annoté du 14/12/2026, entre le parvis de l’entrée 1 et le haut du talus de Kiabi.',
+ 'Passerelle Projet Cécile : tablier à 77,87 NGF, sur une structure de 0,70 m de haut. Tracé, appuis, portées et teintes de principe, sans étude.',
+ 'Passerelle Réaliste : même dessin que la Passerelle Projet Cécile, porté en partie basse par deux fers apparents de 0,80 m de haut, aux dimensions d’un profilé HEB 800 ; entretoises et contreventement de principe, sans étude.',
  'Bardage du bâtiment A : trois images de principe du 21/12/2026 (bardage noir, tôle inox miroir à plis verticaux, auvent, enseignes et écrans côté RD 316), sans étude.',
  'Vitrine devant la rampe d’entrée et vitrine Onair, avenue de la Division Leclerc : hypothèses, sans étude. Vitrine Onair : logo du site de l’enseigne ; salle et machines de sport dessinées pour l’image, sans plan d’aménagement.',
  'Entrée côté ville : couloir du plan, 4,16 m de large entre la grande cellule et New Yorker ; façade vitrée, marches, rampe, vitrines et habillage dessinés pour l’image, sans étude.',
@@ -3378,7 +3399,7 @@ const uAngle=71.4;
  // ---------- projets
  const img='Image de principe, sans étude',P=(id,nom,statut,get,set,vue,court)=>({id,nom,statut:typo(statut),court:court&&typo(court),get,set,voir:()=>cadrer(...vue)});
  const vDP=[[214,0,100,62,12,12],[186,1,88,44,-8,17]],vBA=[[-22,7,54,66,-78,9],[-22,7,54,38,-78,12]],vPL=[[-250,2,74,205,-24,22],[-252,2,72,165,-24,28]];
- const vPas=()=>C.aspect<.8?[100,1.5,60.5,28,76,25]:[100,3.4,60,40,22,7];
+ const vPas2=[[99.5,4.2,59,29,27,1.5],[102.5,5,58,22,20,5]],vPas=()=>C.aspect<.8?[100,1.5,60.5,28,76,25]:[100,3.4,60,40,22,7];
  const vOs=()=>go(...(uTel()?[196,4,112,490,60,42]:[193,4,122,UIC.api.couche()&&UIC.api.etat().etape>=0?700:465,0,42]));
  const part=(n,x,z,a,p)=>{quitte();isoler(null);if(ossa&&ossa.get())ossa.set(null);pied(false);niveau(n);pied(true);Object.assign(walk,{x,z,a,p:p||0,y:undefined});kick(3)},vers=(n,x,z,tx,tz,p)=>{part(n,x,z,0,p);
   // si un meuble ou une voiture occupe la place, on part du point libre le plus proche
@@ -3387,7 +3408,8 @@ const uAngle=71.4;
  const vGal=()=>part(1,24.45,-57.6,Math.PI,-.1),vPla=()=>part(1,24.45,-57.6,Math.PI,.1);
  const pj=[P('dp','Bardage du retail','Déclaration préalable du 08/12/2026',()=>gBP.visible,v=>{gBP.visible=v;gBE.visible=!v;R.shadowMap.needsUpdate=true;majEtat();kick(3)},[],'Bardage du retail : déclaration préalable'),
   P('loisirs','Pôle loisirs','Projet, permis accordé',()=>gPL.visible,loisirs,[],'Pôle loisirs : projet'),
-  ...(typeof gPas!=='undefined'?[{...P('passerelle','Passerelle vers le retail',img,()=>gPas.visible,passerelle,[],'Passerelle : image de principe'),voir:()=>cadrer(...vPas())}]:[]),
+  ...(typeof gPas!=='undefined'?[{...P('passerelle','Passerelle Projet Cécile',img,()=>pasG===1,v=>v?passerelle(1):pasG===1&&passerelle(0),[],'Passerelle Projet Cécile : image de principe'),voir:()=>cadrer(...vPas())},
+   P('passerelle2','Passerelle Réaliste','Même dessin, fers de 80 cm en partie basse, hypothèse sans étude',()=>pasG===2,v=>v?passerelle(2):pasG===2&&passerelle(0),[],'Passerelle Réaliste : hypothèse')]:[]),
   {...P('parquet','Parquet dans l’allée principale',img,()=>gPq.visible,parquetMail,[],'Parquet : image de principe'),voir:vGal},
   {...P('ronds','Plafond de la galerie : ronds partout',img,()=>plafG===1,v=>v?plafondGal(1):plafG===1&&plafondGal(0),[],'Plafond à ronds, partout : image de principe'),voir:vPla},
   {...P('rondsgrille','Plafond de la galerie : ronds à la place de la grille',img,()=>plafG===2,v=>v?plafondGal(2):plafG===2&&plafondGal(0),[],'Plafond à ronds, à la place de la grille : image de principe'),voir:vPla},
@@ -3396,9 +3418,9 @@ const uAngle=71.4;
   P('vitrine','Vitrine devant la rampe d’entrée','Variante du bardage du bâtiment A, hypothèse',()=>vitR,v=>projetB(v||gPr.visible,sousA,v),[-25,7,-98,60,170,7]),
   P('angle','Vitrine Onair','Hypothèse, sans étude',()=>angR,v=>projetB(gPr.visible,sousA,vitR,v),[-82.9,8.8,-98,19,206,7],'Vitrine Onair : hypothèse'),
   P('ville','Entrée côté ville','Façade vitrée et couloir rattaché au mail, hypothèse sans étude',()=>villeG,entreeVille,[23.9,7.9,-98.2,17,188,8],'Entrée côté ville : hypothèse')];
- const vues3={ville:[[23.9,7.9,-98.2,17,188,8],[23.9,9,-98.2,9.4,188,5]],dp:vDP,loisirs:vPL,bardage:vBA,enseignes:vBA};for(const p of pj)if(vues3[p.id])p.voir=()=>cad(...vues3[p.id]);
+ const vues3={passerelle2:vPas2,ville:[[23.9,7.9,-98.2,17,188,8],[23.9,9,-98.2,9.4,188,5]],dp:vDP,loisirs:vPL,bardage:vBA,enseignes:vBA};for(const p of pj)if(vues3[p.id])p.voir=()=>cad(...vues3[p.id]);
  const seul=(...ids)=>pj.forEach(p=>{const v=ids.includes(p.id);if(p.get()!==v)p.set(v)});
- // étiquette de chaque projet affiché, avec son statut ; le pôle loisirs et la passerelle portent déjà la leur (cam.js)
+ // étiquette de chaque projet affiché, avec son statut ; le pôle loisirs et les passerelles portent déjà la leur (cam.js)
  const etqP=[['Nouveau bardage · déclaration préalable',[193,8,84],()=>gBP.visible&&!niv],['Bardage · image de principe',[-22,HT+3,54],()=>gPr.visible&&!niv],['Vitrine · hypothèse',[-25,HT+2.5,-100],()=>vitR&&!niv],['Vitrine Onair · hypothèse',[-86.4,14.7,-98.4],()=>angR&&!niv],['Entrée côté ville · hypothèse',[23.9,12.1,-98.7],()=>villeG&&niv<2],['Parquet · image de principe',[25.5,HB+1.4,-30],()=>gPq.visible&&niv===1&&!com]].map(([t,p,vis])=>{const l=document.createElement('b');l.textContent=t;l.className='p';lab.append(l);return{o:{nom:t,l,cat:'proj',nw:1},l,p,vis}});
 
  // ---------- affichages
@@ -3456,7 +3478,8 @@ const uAngle=71.4;
    {titre:'Les cellules libres',texte:`En vert : ${n1.length} cellules de la galerie, la cellule centrale de l’ancien hypermarché et l’ancien Speedy au niveau bas. Affichage à retrouver dans Construction.`,faire:()=>modes.set('libres')},
    ...(ossa?[{titre:'L’ossature',texte:'La structure du bâtiment A et du retail, d’après les dossiers des ouvrages exécutés. Construction permet de l’afficher en place ou seule.',faire:()=>modes.set('seule')}]:[]),
    {titre:'Projet : nouveau bardage du retail',texte:'À côté du bâtiment A, trois bâtiments de moyennes surfaces. Inox miroir ondulé prévu sur B et CD, bardage acier sur EF (déclaration préalable du 08/12/2026).',faire:()=>{seul('dp');cad(...vDP)}},
-   ...(typeof gPas!=='undefined'?[{titre:'Projet : passerelle vers le retail',texte:'Du parvis de l’entrée 1 au haut du talus de Kiabi, par-dessus la voie A. Image de principe, sans étude.',faire:()=>{seul('passerelle');cadrer(...vPas())}}]:[]),
+   ...(typeof gPas!=='undefined'?[{titre:'Passerelle Projet Cécile',texte:'Du parvis de l’entrée 1 au haut du talus de Kiabi, par-dessus la voie A. Image de principe, sans étude.',faire:()=>{seul('passerelle');cadrer(...vPas())}},
+    {titre:'Passerelle Réaliste',texte:'Le même dessin, porté en partie basse par deux fers de 80 cm de haut. Hypothèse, sans étude.',faire:()=>{seul('passerelle2');cad(...vPas2)}}]:[]),
    {titre:'Idée : habiller le bâtiment A',texte:'Bardage noir et tôle miroir côté RD 316. Image de principe, sans étude.',faire:()=>{seul('bardage');cad(...vBA)}},
    {titre:'Autour du centre',texte:'De l’autre côté de la RD 316, le cinéma CGR et ses 10 salles. À côté, le projet de pôle de loisirs et de restauration, d’après les plans de novembre 2026.',faire:()=>{seul('loisirs');cad(...vPL)}}].map(e=>({...e,titre:typo(e.titre),texte:typo(e.texte)}))},
   ()=>etqP.map(q=>({...q,vis:q.vis(),ok:null})).concat(cells.map(c=>({o:c,l:c.l,p:[c.c[0],c.y+c.h+(c.niv>0?1:0),c.c[1]],vis:com?lots.includes(c)&&(com==='libres'?c.stat==='libre'||c===hM||c===hyU:c.niv<2&&(famille(c)||c.stat&&(c.cat!=='hm'||c===hM))):actif(c)&&(!c.det||Math.hypot(c.c[0]-C.position.x,c.y-C.position.y,c.c[1]-C.position.z)<62)||(c.niv===-1&&niv===0),ok:!com&&c.niv<=0?()=>{const q=new T.Vector3(c.c[0],c.y+(c.niv?0:c.h),c.c[1]),l0=q.distanceTo(C.position);RC.set(C.position,q.sub(C.position).normalize());RC.far=l0-3;const v=!RC.intersectObject(ecran,false).length;RC.far=1e6;return v}:null}))),260);
